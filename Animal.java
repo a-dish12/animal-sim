@@ -11,6 +11,7 @@ public abstract class Animal
     private boolean alive;
     // The animal's position.
     private Location location;
+    //
 
     /**
      * Constructor for objects of class Animal.
