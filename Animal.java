@@ -1,68 +1,157 @@
+import java.util.List;
+import java.util.Random;
+import java.util.Iterator;
 
 /**
- * Common elements of foxes and rabbits.
- *
+ * A class representing shared characteristics of animals.
+ * 
  * @author David J. Barnes and Michael Kölling
- * @version 7.0
+ * @version 2016.02.29 (2)
  */
 public abstract class Animal
 {
     // Whether the animal is alive or not.
     private boolean alive;
-    // The animal's position.
+    // The animal's field.
+    private Field field;
+    // The animal's position in the field.
     private Location location;
-    //
-
+    
+    private String gender;
+    
+    private static int count=0;
+    
+    private static final Random rand = Randomizer.getRandom();
+    
     /**
-     * Constructor for objects of class Animal.
-     * @param location The animal's location.
+     * Create a new animal at location in field.
+     * 
+     * @param field The field currently occupied.
+     * @param location The location within the field.
      */
-    public Animal(Location location)
+    public Animal(Field field, Location location,boolean randomGender)
     {
-        this.alive = true;
-        this.location = location;
+        alive = true;
+        this.field = field;
+        setLocation(location);
+        if(randomGender){
+            gender= rand.nextBoolean() ? "MALE": "FEMALE";
+        }
     }
     
     /**
-     * Act.
-     * @param currentField The current state of the field.
-     * @param nextFieldState The new state being built.
+     * Make this animal act - that is: make it do
+     * whatever it wants/needs to do.
+     * @param newAnimals A list to receive newly born animals.
      */
-    abstract public void act(Field currentField, Field nextFieldState);
+    abstract public void act(List<Animal> newAnimals);
     
+    /**
+     * changes the food level of the animal
+     * @param the value received after consuming given prey
+     */
+    abstract public void setFoodLevel(int foodValue);
+    /**
+     * returns the gender of that animal
+     */
+    public String getGender(){
+        return gender;
+    }
+    
+    protected Location findFood(Animal predator)
+    {
+        Field field = getField();
+        List<Location> adjacent = field.adjacentLocations(getLocation());
+        Iterator<Location> it = adjacent.iterator();
+        while(it.hasNext()) {           //iterates over all free nearby locations
+            Location where = it.next();
+            Object animal = field.getObjectAt(where); // gets Object at this location
+            if(PredatorPrey.canEat(predator.getClass(),animal)){                    //checks if animal instance can eat this object
+                if (animal instanceof Animal){              
+                    count++;
+                    Animal creature= (Animal) animal;
+                    creature.setDead();
+                    predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
+                    System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
+                    return where;
+                }
+            }
+        } 
+        return null;
+    }
     /**
      * Check whether the animal is alive or not.
      * @return true if the animal is still alive.
      */
-    public boolean isAlive()
+    protected boolean isAlive()
     {
         return alive;
     }
+    
+    protected boolean findMate(Location location,Animal animalToMate){
+        List<Location> nearby=field.adjacentLocations(location);
+        for(Location loc: nearby ){
+            Object object = field.getObjectAt(loc);
+            if(object instanceof Animal){           //check to see if animal
+                if(animalToMate.getClass()==object.getClass()){             //check to see if same species
+                    Animal animalObject=(Animal) object;
+                    if(animalToMate.getGender()!=animalObject.getGender()){         //checks to see if opposite gender
+                        //System.out.println("mate found "+ animalToMate.getClass().getSimpleName()+ " "+animalToMate.getGender()+" mates with "+ animalObject.getClass().getSimpleName()+" "+animalObject.getGender());
+                        //System.out.println("animals found at "+ animalToMate.getLocation().getRow() + ", "+ animalToMate.getLocation().getCol()+ " and "+animalObject.getLocation().getRow()+ ", "+ animalObject.getLocation().getCol());
+                        
+                        System.out.println("first"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalToMate.getLocation().getRow()+ ","+animalToMate.getLocation().getCol());
+                        System.out.println("second"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalObject.getLocation().getRow()+ ","+animalObject.getLocation().getCol());
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+    
 
     /**
      * Indicate that the animal is no longer alive.
+     * It is removed from the field.
      */
     protected void setDead()
     {
         alive = false;
-        location = null;
+        if(location != null) {
+            field.clear(location);
+            location = null;
+            field = null;
+        }
     }
-    
+
     /**
      * Return the animal's location.
      * @return The animal's location.
      */
-    public Location getLocation()
+    protected Location getLocation()
     {
         return location;
     }
     
     /**
-     * Set the animal's location.
-     * @param location The new location.
+     * Place the animal at the new location in the given field.
+     * @param newLocation The animal's new location.
      */
-    protected void setLocation(Location location)
+    protected void setLocation(Location newLocation)
     {
-        this.location = location;
+        if(location != null) {
+            field.clear(location);
+        }
+        location = newLocation;
+        field.place(this, newLocation);
+    }
+    
+    /**
+     * Return the animal's field.
+     * @return The animal's field.
+     */
+    protected Field getField()
+    {
+        return field;
     }
 }

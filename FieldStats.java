@@ -1,5 +1,5 @@
+import java.awt.Color;
 import java.util.HashMap;
-import java.util.Map;
 
 /**
  * This class collects and provides some statistical data on the state 
@@ -7,12 +7,12 @@ import java.util.Map;
  * for any class of object that is found within the field.
  * 
  * @author David J. Barnes and Michael Kölling
- * @version 7.0
+ * @version 2016.02.29
  */
 public class FieldStats
 {
     // Counters for each type of entity (fox, rabbit, etc.) in the simulation.
-    private final Map<Class<?>, Counter> counters;
+    private HashMap<Class, Counter> counters;
     // Whether the counters are currently up to date.
     private boolean countsValid;
 
@@ -33,18 +33,18 @@ public class FieldStats
      */
     public String getPopulationDetails(Field field)
     {
-        StringBuilder details = new StringBuilder();
+        StringBuffer buffer = new StringBuffer();
         if(!countsValid) {
             generateCounts(field);
         }
-        for(Class<?> key : counters.keySet()) {
+        for(Class key : counters.keySet()) {
             Counter info = counters.get(key);
-            details.append(info.getName())
-                   .append(": ")
-                   .append(info.getCount())
-                   .append(' ');
+            buffer.append(info.getName());
+            buffer.append(": ");
+            buffer.append(info.getCount());
+            buffer.append(' ');
         }
-        return details.toString();
+        return buffer.toString();
     }
     
     /**
@@ -54,7 +54,7 @@ public class FieldStats
     public void reset()
     {
         countsValid = false;
-        for(Class<?> key : counters.keySet()) {
+        for(Class key : counters.keySet()) {
             Counter count = counters.get(key);
             count.reset();
         }
@@ -64,7 +64,7 @@ public class FieldStats
      * Increment the count for one class of animal.
      * @param animalClass The class of animal to increment.
      */
-    public void incrementCount(Class<?> animalClass)
+    public void incrementCount(Class animalClass)
     {
         Counter count = counters.get(animalClass);
         if(count == null) {
@@ -91,7 +91,18 @@ public class FieldStats
      */
     public boolean isViable(Field field)
     {
-        return field.isViable();
+        // How many counts are non-zero.
+        int nonZero = 0;
+        if(!countsValid) {
+            generateCounts(field);
+        }
+        for(Class key : counters.keySet()) {
+            Counter info = counters.get(key);
+            if(info.getCount() > 0) {
+                nonZero++;
+            }
+        }
+        return nonZero > 1;
     }
     
     /**
@@ -106,7 +117,7 @@ public class FieldStats
         reset();
         for(int row = 0; row < field.getDepth(); row++) {
             for(int col = 0; col < field.getWidth(); col++) {
-                Animal animal = field.getAnimalAt(new Location(row, col));
+                Object animal = field.getObjectAt(row, col);
                 if(animal != null) {
                     incrementCount(animal.getClass());
                 }

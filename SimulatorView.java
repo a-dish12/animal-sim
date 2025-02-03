@@ -1,4 +1,5 @@
 import java.awt.*;
+import java.awt.event.*;
 import javax.swing.*;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -11,7 +12,7 @@ import java.util.Map;
  * setColor method.
  * 
  * @author David J. Barnes and Michael Kölling
- * @version 7.0
+ * @version 2016.02.29
  */
 public class SimulatorView extends JFrame
 {
@@ -23,14 +24,13 @@ public class SimulatorView extends JFrame
 
     private final String STEP_PREFIX = "Step: ";
     private final String POPULATION_PREFIX = "Population: ";
-    private final JLabel stepLabel;
-    private final JLabel population;
-    private final FieldView fieldView;
+    private JLabel stepLabel, population;
+    private FieldView fieldView;
     
     // A map for storing colors for participants in the simulation
-    private final Map<Class<?>, Color> colors;
+    private Map<Class, Color> colors;
     // A statistics object computing and storing simulation information
-    private final FieldStats stats;
+    private FieldStats stats;
 
     /**
      * Create a view of the given width and height.
@@ -41,8 +41,6 @@ public class SimulatorView extends JFrame
     {
         stats = new FieldStats();
         colors = new LinkedHashMap<>();
-        setColor(Rabbit.class, Color.orange);
-        setColor(Fox.class, Color.blue);
 
         setTitle("Fox and Rabbit Simulation");
         stepLabel = new JLabel(STEP_PREFIX, JLabel.CENTER);
@@ -65,7 +63,7 @@ public class SimulatorView extends JFrame
      * @param animalClass The animal's Class object.
      * @param color The color to be used for the given class.
      */
-    public void setColor(Class<?> animalClass, Color color)
+    public void setColor(Class animalClass, Color color)
     {
         colors.put(animalClass, color);
     }
@@ -73,7 +71,7 @@ public class SimulatorView extends JFrame
     /**
      * @return The color to be used for a given class of animal.
      */
-    private Color getColor(Class<?> animalClass)
+    private Color getColor(Class animalClass)
     {
         Color col = colors.get(animalClass);
         if(col == null) {
@@ -103,7 +101,7 @@ public class SimulatorView extends JFrame
 
         for(int row = 0; row < field.getDepth(); row++) {
             for(int col = 0; col < field.getWidth(); col++) {
-                Object animal = field.getAnimalAt(new Location(row, col));
+                Object animal = field.getObjectAt(row, col);
                 if(animal != null) {
                     stats.incrementCount(animal.getClass());
                     fieldView.drawMark(col, row, getColor(animal.getClass()));
@@ -140,7 +138,7 @@ public class SimulatorView extends JFrame
     {
         private final int GRID_VIEW_SCALING_FACTOR = 6;
 
-        private final int gridWidth, gridHeight;
+        private int gridWidth, gridHeight;
         private int xScale, yScale;
         Dimension size;
         private Graphics g;

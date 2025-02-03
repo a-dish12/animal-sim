@@ -6,19 +6,20 @@ import java.util.Random;
  * Rabbits age, move, breed, and die.
  * 
  * @author David J. Barnes and Michael Kölling
- * @version 7.1
+ * @version 2016.02.29 (2)
  */
 public class Rabbit extends Animal
 {
     // Characteristics shared by all rabbits (class variables).
+    private static final double CREATION_PROBABILITY = 0.08;
     // The age at which a rabbit can start to breed.
     private static final int BREEDING_AGE = 5;
     // The age to which a rabbit can live.
     private static final int MAX_AGE = 40;
     // The likelihood of a rabbit breeding.
-    private static final double BREEDING_PROBABILITY = 0.12;
+    private static final double BREEDING_PROBABILITY = 0.7;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 4;
+    private static final int MAX_LITTER_SIZE = 12;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
@@ -26,58 +27,57 @@ public class Rabbit extends Animal
     
     // The rabbit's age.
     private int age;
+    private int foodLevel;
 
     /**
      * Create a new rabbit. A rabbit may be created with age
      * zero (a new born) or with a random age.
      * 
      * @param randomAge If true, the rabbit will have a random age.
+     * @param field The field currently occupied.
      * @param location The location within the field.
      */
-    public Rabbit(boolean randomAge, Location location)
+    public Rabbit(boolean randomAge, Field field, Location location,boolean randomGender)
     {
-        super(location);
+        super(field, location,true);
         age = 0;
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
         }
     }
+    public static double getCreationProbability(){
+        return CREATION_PROBABILITY;
+    }
+    /**
+     * changes the food level of the animal
+     * @param the value received after consuming given prey
+     */
+    public void setFoodLevel(int foodValue){
+        foodLevel=foodValue;
+    }
     
     /**
      * This is what the rabbit does most of the time - it runs 
      * around. Sometimes it will breed or die of old age.
-     * @param currentField The field occupied.
-     * @param nextFieldState The updated field.
+     * @param newRabbits A list to return newly born rabbits.
      */
-    public void act(Field currentField, Field nextFieldState)
+    public void act(List<Animal> newRabbits)
     {
         incrementAge();
         if(isAlive()) {
-            List<Location> freeLocations = 
-                nextFieldState.getFreeAdjacentLocations(getLocation());
-            if(!freeLocations.isEmpty()) {
-                giveBirth(nextFieldState, freeLocations);
-            }
+            if(findMate(getLocation(),this)){
+                giveBirth(newRabbits);
+            }            
             // Try to move into a free location.
-            if(! freeLocations.isEmpty()) {
-                Location nextLocation = freeLocations.get(0);
-                setLocation(nextLocation);
-                nextFieldState.placeAnimal(this, nextLocation);
+            Location newLocation = getField().freeAdjacentLocation(getLocation());
+            if(newLocation != null) {
+                setLocation(newLocation);
             }
             else {
                 // Overcrowding.
                 setDead();
             }
         }
-    }
-
-    @Override
-    public String toString() {
-        return "Rabbit{" +
-                "age=" + age +
-                ", alive=" + isAlive() +
-                ", location=" + getLocation() +
-                '}';
     }
 
     /**
@@ -95,19 +95,20 @@ public class Rabbit extends Animal
     /**
      * Check whether or not this rabbit is to give birth at this step.
      * New births will be made into free adjacent locations.
-     * @param freeLocations The locations that are free in the current field.
+     * @param newRabbits A list to return newly born rabbits.
      */
-    private void giveBirth(Field nextFieldState, List<Location> freeLocations)
+    private void giveBirth(List<Animal> newRabbits)
     {
         // New rabbits are born into adjacent locations.
         // Get a list of adjacent free locations.
+        Field field = getField();
+        List<Location> free = field.getFreeAdjacentLocations(getLocation());
         int births = breed();
-        if(births > 0) {
-            for (int b = 0; b < births && !freeLocations.isEmpty(); b++) {
-                Location loc = freeLocations.remove(0);
-                Rabbit young = new Rabbit(false, loc);
-                nextFieldState.placeAnimal(young, loc);
-            }
+        for(int b = 0; b < births && free.size() > 0; b++) {
+            Location loc = free.remove(0);
+            Rabbit young = new Rabbit(false, field, loc,true);
+            System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
+            newRabbits.add(young);
         }
     }
         
@@ -118,12 +119,12 @@ public class Rabbit extends Animal
      */
     private int breed()
     {
-        int births;
+        int births = 0;
         if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
+            System.out.println("breeding will happen");
             births = rand.nextInt(MAX_LITTER_SIZE) + 1;
-        }
-        else {
-            births = 0;
+        }else{
+            System.out.println("no breeding will happen");
         }
         return births;
     }
