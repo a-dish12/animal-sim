@@ -107,7 +107,7 @@ public class Rabbit extends Animal
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
             Rabbit young = new Rabbit(false, field, loc,true);
-            System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
+            //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newRabbits.add(young);
         }
     }
@@ -121,10 +121,10 @@ public class Rabbit extends Animal
     {
         int births = 0;
         if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            System.out.println("breeding will happen");
+            //System.out.println("breeding will happen");
             births = rand.nextInt(MAX_LITTER_SIZE) + 1;
         }else{
-            System.out.println("no breeding will happen");
+            //System.out.println("no breeding will happen");
         }
         return births;
     }

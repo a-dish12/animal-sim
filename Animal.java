@@ -79,7 +79,7 @@ public abstract class Animal
                     Animal creature= (Animal) animal;
                     creature.setDead();
                     predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
-                    System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
+                    //System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
                     return where;
                 }
             }
@@ -106,11 +106,8 @@ public abstract class Animal
                 if(animalToMate.getClass()==object.getClass()){             //check to see if same species
                     Animal animalObject=(Animal) object;
                     if(animalToMate.getGender()!=animalObject.getGender()){         //checks to see if opposite gender
-                        //System.out.println("mate found "+ animalToMate.getClass().getSimpleName()+ " "+animalToMate.getGender()+" mates with "+ animalObject.getClass().getSimpleName()+" "+animalObject.getGender());
-                        //System.out.println("animals found at "+ animalToMate.getLocation().getRow() + ", "+ animalToMate.getLocation().getCol()+ " and "+animalObject.getLocation().getRow()+ ", "+ animalObject.getLocation().getCol());
-                        
-                        System.out.println("first"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalToMate.getLocation().getRow()+ ","+animalToMate.getLocation().getCol());
-                        System.out.println("second"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalObject.getLocation().getRow()+ ","+animalObject.getLocation().getCol());
+                        //System.out.println("first"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalToMate.getLocation().getRow()+ ","+animalToMate.getLocation().getCol());
+                        //System.out.println("second"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalObject.getLocation().getRow()+ ","+animalObject.getLocation().getCol());
                         return true; // mate found
                     }
                 }

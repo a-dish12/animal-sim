@@ -60,6 +60,7 @@ public class Simulator
         view.setColor(Rabbit.class, Color.ORANGE);
         view.setColor(Anaconda.class, Color.BLUE);
         view.setColor(Jaguar.class,Color.GREEN);
+        view.setColor(Capybara.class,Color.magenta);
         
         // Setup a valid starting point.
         reset();

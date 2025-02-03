@@ -18,7 +18,7 @@ public class Jaguar extends Animal
     // The age to which a jaguar can live.
     private static final int MAX_AGE = 70;
     // The likelihood of a jaguar breeding.
-    private static final double BREEDING_PROBABILITY = 0.4;
+    private static final double BREEDING_PROBABILITY = 0.3;
     // The maximum number of births.
     private static final int MAX_LITTER_SIZE = 2;
     // The food value of a single rabbit. In effect, this is the
@@ -45,11 +45,11 @@ public class Jaguar extends Animal
         super(field, location,true);
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
-            foodLevel = rand.nextInt(PredatorPrey.getFoodValue(Anaconda.class));
+            foodLevel = rand.nextInt(PredatorPrey.getFoodValue(Capybara.class));
         }
         else {
             age = 0;
-            foodLevel = PredatorPrey.getFoodValue(Anaconda.class);
+            foodLevel = PredatorPrey.getFoodValue(Capybara.class);
         }
     }
     public static double getCreationProbability(){
@@ -135,7 +135,7 @@ public class Jaguar extends Animal
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
             Jaguar young = new Jaguar(false, field, loc,true);
-            System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
+            //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newJaguars.add(young);
         }
     }
@@ -148,10 +148,10 @@ public class Jaguar extends Animal
     {
         int births = 0;
         if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            System.out.println("breeding will happen");
+            //System.out.println("breeding will happen");
             births = rand.nextInt(MAX_LITTER_SIZE) + 1;
         }else{
-            System.out.println("no breeding will happen");
+            //System.out.println("no breeding will happen");
         }
         return births;
     }
