@@ -67,6 +67,7 @@ public class Jaguar extends Animal
         incrementAge();
         incrementHunger();
         if(isAlive()) {
+            // checks to see if member of opposite gender is nearby to mate
             if(findMate(getLocation(),this)){
                 giveBirth(newJaguars);
             }

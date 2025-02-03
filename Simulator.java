@@ -139,7 +139,7 @@ public class Simulator
                     try{
                         double probability = (double) animalClass.getMethod("getCreationProbability").invoke(null);
                         if (rand.nextDouble()<= probability){
-                            System.out.println("animal added");
+                            System.out.println("animal added to field");
                             Location location = new Location(row,col);
                             Constructor<? extends Animal> constructor = animalClass.getConstructor(boolean.class,Field.class,Location.class,boolean.class);
                             Animal animal = constructor.newInstance(true,field,location,true);

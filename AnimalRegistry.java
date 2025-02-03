@@ -1,15 +1,17 @@
 import java.util.List;
 /**
- * Write a description of class AnimalClass here.
- *
+ * Keeps track of all animal classes in the program, simulator class no longer needs to know which animal classes exist or not
+ * this class handles this part of the job
  * @author (your name)
  * @version (a version number or a date)
  */
 public class AnimalRegistry
 {
-    // instance variables - replace the example below with your own
+    //list of animal classes
     private static final List<Class<? extends Animal>>ANIMAL_CLASSES=List.of(Rabbit.class,Anaconda.class,Jaguar.class);
-    
+    /**
+     * return list of all animal classes
+     */
     public static List<Class<? extends Animal>> getAnimalClass(){
         return ANIMAL_CLASSES;
     }

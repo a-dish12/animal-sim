@@ -16,7 +16,7 @@ public abstract class Animal
     private Field field;
     // The animal's position in the field.
     private Location location;
-    
+    // animal's gender
     private String gender;
     
     private static int count=0;
@@ -57,8 +57,15 @@ public abstract class Animal
     public String getGender(){
         return gender;
     }
+    /**
+     * this method was removed from all animal classes and placed here to avoid code duplication
+     * it looks for preys nearby, checks whether it can eat it or not using PredatorPrey class and
+     * adjust food level of predator
+     * @ param predator- the animal about to eat 
+     */
     
     protected Location findFood(Animal predator)
+
     {
         Field field = getField();
         List<Location> adjacent = field.adjacentLocations(getLocation());
@@ -87,7 +94,10 @@ public abstract class Animal
     {
         return alive;
     }
-    
+    /**
+     * returns whether there is a member of the same species but opposite gender nearby
+     * @ param location - where the animal currently is, animalToMate - the actual animal
+     */
     protected boolean findMate(Location location,Animal animalToMate){
         List<Location> nearby=field.adjacentLocations(location);
         for(Location loc: nearby ){
@@ -101,12 +111,12 @@ public abstract class Animal
                         
                         System.out.println("first"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalToMate.getLocation().getRow()+ ","+animalToMate.getLocation().getCol());
                         System.out.println("second"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalObject.getLocation().getRow()+ ","+animalObject.getLocation().getCol());
-                        return true;
+                        return true; // mate found
                     }
                 }
             }
         }
-        return false;
+        return false; // mate not found
     }
     
 
