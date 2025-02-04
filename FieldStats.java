@@ -49,6 +49,7 @@ public class FieldStats
         return buffer.toString();
     }
      public String getDayAndTime(int step){
+        step=step*2;
         int minute= step%60;
         int hour=step / 60;
         if(hour==24){

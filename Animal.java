@@ -38,14 +38,12 @@ public abstract class Animal
             gender= rand.nextBoolean() ? "MALE": "FEMALE";
         }
     }
-    
     /**
      * Make this animal act - that is: make it do
      * whatever it wants/needs to do.
      * @param newAnimals A list to receive newly born animals.
      */
     abstract public void act(List<Animal> newAnimals);
-    
     /**
      * changes the food level of the animal
      * @param the value received after consuming given prey
