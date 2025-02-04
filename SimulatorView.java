@@ -112,10 +112,13 @@ public class SimulatorView extends JFrame
             }
         }
         stats.countFinished();
+        System.out.println(stats.getDayAndTime(step));
 
         population.setText(POPULATION_PREFIX + stats.getPopulationDetails(field));
         fieldView.repaint();
     }
+    
+   
 
     /**
      * Determine whether the simulation should continue to run.

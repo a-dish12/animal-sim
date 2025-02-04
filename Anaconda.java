@@ -14,13 +14,13 @@ public class Anaconda extends Animal
     // Characteristics shared by all anacondaes (class variables).
     private static final double CREATION_PROBABILITY = 0.06;
     // The age at which a anaconda can start to breed.
-    private static final int BREEDING_AGE = 10;
+    private static final int BREEDING_AGE = 9;
     // The age to which a anaconda can live.
-    private static final int MAX_AGE = 70;
+    private static final int MAX_AGE = 50;
     // The likelihood of a anaconda breeding.
-    private static final double BREEDING_PROBABILITY = 0.3;
+    private static final double BREEDING_PROBABILITY = 0.4;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 3;
+    private static final int MAX_LITTER_SIZE = 4;
     // The food value of a single rabbit. In effect, this is the
     // number of steps a anaconda can go before it has to eat again.
     // A shared random number generator to control breeding.
