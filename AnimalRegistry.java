@@ -8,7 +8,7 @@ import java.util.List;
 public class AnimalRegistry
 {
     //list of animal classes
-    private static final List<Class<? extends Animal>>ANIMAL_CLASSES=List.of(Rabbit.class,Anaconda.class,Jaguar.class,Capybara.class);
+    private static final List<Class<? extends Animal>>ANIMAL_CLASSES=List.of(Sloth.class,HarpyEagle.class,Jaguar.class,Capybara.class,Monkey.class);
     /**
      * return list of all animal classes
      */

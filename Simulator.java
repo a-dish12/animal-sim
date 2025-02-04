@@ -57,10 +57,11 @@ public class Simulator
     
         // Create a view of the state of each location in the field.
         view = new SimulatorView(depth, width);
-        view.setColor(Rabbit.class, Color.ORANGE);
-        view.setColor(Anaconda.class, Color.BLUE);
-        view.setColor(Jaguar.class,Color.GREEN);
+        view.setColor(Sloth.class, Color.orange);
+        view.setColor(HarpyEagle.class, Color.blue);
+        view.setColor(Jaguar.class,Color.red);
         view.setColor(Capybara.class,Color.magenta);
+        view.setColor(Monkey.class,Color.yellow);
         
         // Setup a valid starting point.
         reset();
@@ -96,7 +97,7 @@ public class Simulator
     public void simulateOneStep()
     {
         step++;
-
+        System.out.println(step);
         // Provide space for newborn animals.
         List<Animal> newAnimals = new ArrayList<>();        
         // Let all preys and predators act.
@@ -140,7 +141,7 @@ public class Simulator
                     try{
                         double probability = (double) animalClass.getMethod("getCreationProbability").invoke(null);
                         if (rand.nextDouble()<= probability){
-                            System.out.println("animal added to field");
+                            // ADD BACK System.out.println("animal added to field");
                             Location location = new Location(row,col);
                             Constructor<? extends Animal> constructor = animalClass.getConstructor(boolean.class,Field.class,Location.class,boolean.class);
                             Animal animal = constructor.newInstance(true,field,location,true);

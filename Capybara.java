@@ -107,7 +107,7 @@ public class Capybara extends Animal
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
             Capybara young = new Capybara(false, field, loc,true);
-            System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
+            // ADD BACK System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newCapybaras.add(young);
         }
     }

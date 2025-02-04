@@ -14,11 +14,12 @@ public class PredatorPrey
     private static final HashMap<Class <? extends Animal>,Integer> preyFoodValue= new HashMap<>();
     
     static{
-        preys.put(Anaconda.class,Set.of(Rabbit.class,Capybara.class));
-        preys.put(Jaguar.class,Set.of(Rabbit.class,Capybara.class));
+        preys.put(HarpyEagle.class,Set.of(Monkey.class,Sloth.class));
+        preys.put(Jaguar.class,Set.of(Monkey.class,Capybara.class));
         
-        preyFoodValue.put(Rabbit.class,9);
+        preyFoodValue.put(Sloth.class,9);
         preyFoodValue.put(Capybara.class,15);
+        preyFoodValue.put(Monkey.class,5);
     }
     
     /**

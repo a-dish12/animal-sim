@@ -2,21 +2,21 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * A simple model of a rabbit.
- * Rabbits age, move, breed, and die.
+ * A simple model of a sloth.
+ * sloths age, move, breed, and die.
  * 
  * @author David J. Barnes and Michael Kölling
  * @version 2016.02.29 (2)
  */
-public class Rabbit extends Animal
+public class Sloth extends Animal
 {
-    // Characteristics shared by all rabbits (class variables).
+    // Characteristics shared by all sloths (class variables).
     private static final double CREATION_PROBABILITY = 0.08;
-    // The age at which a rabbit can start to breed.
+    // The age at which a sloth can start to breed.
     private static final int BREEDING_AGE = 5;
-    // The age to which a rabbit can live.
+    // The age to which a sloth can live.
     private static final int MAX_AGE = 60;
-    // The likelihood of a rabbit breeding.
+    // The likelihood of a sloth breeding.
     private static final double BREEDING_PROBABILITY = 0.9;
     // The maximum number of births.
     private static final int MAX_LITTER_SIZE = 12;
@@ -25,19 +25,19 @@ public class Rabbit extends Animal
     
     // Individual characteristics (instance fields).
     
-    // The rabbit's age.
+    // The sloth's age.
     private int age;
     private int foodLevel;
 
     /**
-     * Create a new rabbit. A rabbit may be created with age
+     * Create a new sloth. A sloth may be created with age
      * zero (a new born) or with a random age.
      * 
-     * @param randomAge If true, the rabbit will have a random age.
+     * @param randomAge If true, the sloth will have a random age.
      * @param field The field currently occupied.
      * @param location The location within the field.
      */
-    public Rabbit(boolean randomAge, Field field, Location location,boolean randomGender)
+    public Sloth(boolean randomAge, Field field, Location location,boolean randomGender)
     {
         super(field, location,true);
         age = 0;
@@ -57,16 +57,16 @@ public class Rabbit extends Animal
     }
     
     /**
-     * This is what the rabbit does most of the time - it runs 
+     * This is what the sloth does most of the time - it runs 
      * around. Sometimes it will breed or die of old age.
-     * @param newRabbits A list to return newly born rabbits.
+     * @param newsloths A list to return newly born sloths.
      */
-    public void act(List<Animal> newRabbits)
+    public void act(List<Animal> newsloths)
     {
         incrementAge();
         if(isAlive()) {
             if(findMate(getLocation(),this)){
-                giveBirth(newRabbits);
+                giveBirth(newsloths);
             }            
             // Try to move into a free location.
             Location newLocation = getField().freeAdjacentLocation(getLocation());
@@ -82,7 +82,7 @@ public class Rabbit extends Animal
 
     /**
      * Increase the age.
-     * This could result in the rabbit's death.
+     * This could result in the sloth's death.
      */
     private void incrementAge()
     {
@@ -93,22 +93,22 @@ public class Rabbit extends Animal
     }
     
     /**
-     * Check whether or not this rabbit is to give birth at this step.
+     * Check whether or not this sloth is to give birth at this step.
      * New births will be made into free adjacent locations.
-     * @param newRabbits A list to return newly born rabbits.
+     * @param newsloths A list to return newly born sloths.
      */
-    private void giveBirth(List<Animal> newRabbits)
+    private void giveBirth(List<Animal> newsloths)
     {
-        // New rabbits are born into adjacent locations.
+        // New sloths are born into adjacent locations.
         // Get a list of adjacent free locations.
         Field field = getField();
         List<Location> free = field.getFreeAdjacentLocations(getLocation());
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            Rabbit young = new Rabbit(false, field, loc,true);
+            Sloth young = new Sloth(false, field, loc,true);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
-            newRabbits.add(young);
+            newsloths.add(young);
         }
     }
         
@@ -130,8 +130,8 @@ public class Rabbit extends Animal
     }
 
     /**
-     * A rabbit can breed if it has reached the breeding age.
-     * @return true if the rabbit can breed, false otherwise.
+     * A sloth can breed if it has reached the breeding age.
+     * @return true if the sloth can breed, false otherwise.
      */
     private boolean canBreed()
     {

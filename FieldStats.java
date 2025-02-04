@@ -16,6 +16,8 @@ public class FieldStats
     // Whether the counters are currently up to date.
     private boolean countsValid;
     private int day;
+    private int hour;
+    private int minute;
 
     /**
      * Construct a FieldStats object.
@@ -24,7 +26,9 @@ public class FieldStats
     {
         // Set up a collection for counters for each type of animal that
         // we might find
-        day=0;
+        day=1;
+        hour=0;
+        minute=0;
         counters = new HashMap<>();
         countsValid = true;
     }
@@ -48,15 +52,21 @@ public class FieldStats
         }
         return buffer.toString();
     }
-     public String getDayAndTime(int step){
-        step=step*2;
-        int minute= step%60;
-        int hour=step / 60;
-        if(hour==24){
-            hour=0;
-            day++;
+    public String getDayAndTime(int step){
+        if(step == 0){ // ensures default time stays in place rather than incrementing already
         }
-        return "Day: "+day+ " time: "+String.format("%02d", hour) +":" + String.format("%02d", minute) ;
+        else {
+            step=step*12;
+            minute = step % 60;
+            if(minute == 0){
+                hour++;
+                if(hour == 24){
+                    day++;
+                    hour = 0;
+                }
+            }
+        }
+        return "Day: "+day+ " Time: "+String.format("%02d", hour) +":" + String.format("%02d", minute);
     }
     
     /**

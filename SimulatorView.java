@@ -24,7 +24,8 @@ public class SimulatorView extends JFrame
 
     private final String STEP_PREFIX = "Step: ";
     private final String POPULATION_PREFIX = "Population: ";
-    private JLabel stepLabel, population;
+    private final String TIME_PREFIX = "Time: ";
+    private JLabel stepLabel, population, timeLabel;
     private FieldView fieldView;
     
     // A map for storing colors for participants in the simulation
@@ -42,18 +43,20 @@ public class SimulatorView extends JFrame
         stats = new FieldStats();
         colors = new LinkedHashMap<>();
 
-        setTitle("Fox and Rabbit Simulation");
-        stepLabel = new JLabel(STEP_PREFIX, JLabel.CENTER);
+        setTitle("Jungle Simulation");
+        stepLabel = new JLabel(STEP_PREFIX, JLabel.CENTER); // can be deleted
         population = new JLabel(POPULATION_PREFIX, JLabel.CENTER);
+        timeLabel = new JLabel(TIME_PREFIX, JLabel.CENTER);
         
         setLocation(100, 50);
         
         fieldView = new FieldView(height, width);
 
         Container contents = getContentPane();
-        contents.add(stepLabel, BorderLayout.NORTH);
+        contents.add(stepLabel, BorderLayout.NORTH); // can be deleted
         contents.add(fieldView, BorderLayout.CENTER);
         contents.add(population, BorderLayout.SOUTH);
+        contents.add(timeLabel, BorderLayout.NORTH); // replace NORTH with SOUTH to see "step" sync with the time
         pack();
         setVisible(true);
     }
@@ -94,7 +97,8 @@ public class SimulatorView extends JFrame
             setVisible(true);
         }
             
-        stepLabel.setText(STEP_PREFIX + step);
+        stepLabel.setText(STEP_PREFIX + step); // can be deleted
+        timeLabel.setText(stats.getDayAndTime(step));
         stats.reset();
         
         fieldView.preparePaint();
@@ -112,7 +116,6 @@ public class SimulatorView extends JFrame
             }
         }
         stats.countFinished();
-        System.out.println(stats.getDayAndTime(step));
 
         population.setText(POPULATION_PREFIX + stats.getPopulationDetails(field));
         fieldView.repaint();
