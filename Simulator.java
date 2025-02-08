@@ -22,7 +22,9 @@ public class Simulator
     
 
     // List of animals in the field.
-    private List<Animal> animals;
+    //private List<Animal> animals;
+    //List of all living brings in the field.
+    private List<LivingBeing> livingBeings;
     // The current state of the field.
     private Field field;
     // The current step of the simulation.
@@ -52,7 +54,11 @@ public class Simulator
             width = DEFAULT_WIDTH;
         }
         
-        animals = new ArrayList<>();
+        //animals = new ArrayList<>();
+        
+        //animal to living being
+        livingBeings=new ArrayList<>();
+        
         field = new Field(depth, width);
     
         // Create a view of the state of each location in the field.
@@ -98,19 +104,44 @@ public class Simulator
     {
         step++;
         System.out.println(step);
-        // Provide space for newborn animals.
-        List<Animal> newAnimals = new ArrayList<>();        
+        int hour=view.getHour();
+        // Provide space for newborn animals. 
+        //List<Animal> newAnimals = new ArrayList<>();  
+        // animal to living Being
+        List<LivingBeing> newLivingBeings= new ArrayList<>();
+        
         // Let all preys and predators act.
+        /*
         for(Iterator<Animal> it = animals.iterator(); it.hasNext(); ) {
             Animal animal = it.next();
-            animal.act(newAnimals);
+            animal.act(newAnimals,hour);
+            //System.out.println("hour is "+hour);
             if(! animal.isAlive()) {
                 it.remove();
             }
         }
+        */
+        
+        //animal to living being
+        
+        for(Iterator<LivingBeing> it = livingBeings.iterator(); it.hasNext(); ) {
+            LivingBeing livingBeing = it.next();
+            livingBeing.act(newLivingBeings,hour);
+            //System.out.println("hour is "+hour);
+            if(! livingBeing.isAlive()) {
+                it.remove();
+            }
+        }
+        
+        
                
         // Add the newly born preys and predators to the main lists.
-        animals.addAll(newAnimals);
+        //animals.addAll(newAnimals);
+        
+        //animal to living being
+        
+        livingBeings.addAll(newLivingBeings);
+        
 
         view.showStatus(step, field);
     }
@@ -121,7 +152,7 @@ public class Simulator
     public void reset()
     {
         step = 0;
-        animals.clear();
+        livingBeings.clear();
         populate();
         
         // Show the starting state in the view.
@@ -137,15 +168,15 @@ public class Simulator
         field.clear();
         for(int row = 0; row < field.getDepth(); row++) {
             for(int col = 0; col < field.getWidth(); col++) {
-                for(Class<? extends Animal> animalClass: AnimalRegistry.getAnimalClass()){
+                for(Class<? extends LivingBeing> livingBeingClass: LivingBeingRegistry.getLivingBeingClass()){
                     try{
-                        double probability = (double) animalClass.getMethod("getCreationProbability").invoke(null);
+                        double probability = (double) livingBeingClass.getMethod("getCreationProbability").invoke(null);
                         if (rand.nextDouble()<= probability){
                             // ADD BACK System.out.println("animal added to field");
                             Location location = new Location(row,col);
-                            Constructor<? extends Animal> constructor = animalClass.getConstructor(boolean.class,Field.class,Location.class,boolean.class);
-                            Animal animal = constructor.newInstance(true,field,location,true);
-                            animals.add(animal);
+                            Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Field.class,Location.class);
+                            LivingBeing livingBeing = constructor.newInstance(true,field,location);
+                            livingBeings.add(livingBeing);
                             break;
                         }
                     }catch(Exception e){

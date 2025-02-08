@@ -15,11 +15,13 @@ public class Capybara extends Animal
     // The age at which a capybara can start to breed.
     private static final int BREEDING_AGE = 5;
     // The age to which a capybara can live.
-    private static final int MAX_AGE = 70;
+    private static final int MAX_AGE = 50;
     // The likelihood of a capybara breeding.
-    private static final double BREEDING_PROBABILITY = 0.9;
+    private static final double BREEDING_PROBABILITY = 0.6;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 12;
+    private static final int MAX_LITTER_SIZE = 4;
+    
+    private static double SEED_DISPERSION_PROBABILITY=0.1;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
@@ -37,9 +39,9 @@ public class Capybara extends Animal
      * @param field The field currently occupied.
      * @param location The location within the field.
      */
-    public Capybara(boolean randomAge, Field field, Location location,boolean randomGender)
+    public Capybara(boolean randomAge, Field field, Location location)
     {
-        super(field, location,true);
+        super(field, location);
         age = 0;
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
@@ -61,7 +63,7 @@ public class Capybara extends Animal
      * around. Sometimes it will breed or die of old age.
      * @param newCapybaras A list to return newly born capybaras.
      */
-    public void act(List<Animal> newCapybaras)
+    public void act(List<LivingBeing> newCapybaras,int hour)
     {
         incrementAge();
         if(isAlive()) {
@@ -97,7 +99,7 @@ public class Capybara extends Animal
      * New births will be made into free adjacent locations.
      * @param newCapybaras A list to return newly born capybaras.
      */
-    private void giveBirth(List<Animal> newCapybaras)
+    private void giveBirth(List<LivingBeing> newCapybaras)
     {
         // New capybaras are born into adjacent locations.
         // Get a list of adjacent free locations.
@@ -106,7 +108,7 @@ public class Capybara extends Animal
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            Capybara young = new Capybara(false, field, loc,true);
+            Capybara young = new Capybara(false, field, loc);
             // ADD BACK System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newCapybaras.add(young);
         }

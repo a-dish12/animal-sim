@@ -16,11 +16,14 @@ public class Jaguar extends Animal
     // The age at which a jaguar can start to breed.
     private static final int BREEDING_AGE = 12;
     // The age to which a jaguar can live.
-    private static final int MAX_AGE = 30;
+    private static final int MAX_AGE = 20;
     // The likelihood of a jaguar breeding.
-    private static final double BREEDING_PROBABILITY = 0.4;
+    private static final double BREEDING_PROBABILITY = 0.3;
     // The maximum number of births.
     private static final int MAX_LITTER_SIZE = 2;
+    
+    private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Capybara.class);
+    
     // The food value of a single rabbit. In effect, this is the
     // number of steps a jaguar can go before it has to eat again.
     // A shared random number generator to control breeding.
@@ -40,9 +43,9 @@ public class Jaguar extends Animal
      * @param field The field currently occupied.
      * @param location The location within the field.
      */
-    public Jaguar(boolean randomAge, Field field, Location location,boolean randomGender)
+    public Jaguar(boolean randomAge, Field field, Location location)
     {
-        super(field, location,true);
+        super(field, location);
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
             foodLevel = rand.nextInt(PredatorPrey.getFoodValue(Capybara.class));
@@ -52,9 +55,15 @@ public class Jaguar extends Animal
             foodLevel = PredatorPrey.getFoodValue(Capybara.class);
         }
     }
+    
     public static double getCreationProbability(){
         return CREATION_PROBABILITY;
     }
+    
+    public boolean isHungry(){
+        return getFoodLevel()<=(0.35)* MAX_FOOD_LEVEL;
+    }
+    
     /**
      * This is what the jaguar does most of the time: it hunts for
      * rabbits. In the process, it might breed, die of hunger,
@@ -62,30 +71,32 @@ public class Jaguar extends Animal
      * @param field The field currently occupied.
      * @param newJaguares A list to return newly born jaguares.
      */
-    public void act(List<Animal> newJaguars)
+    public void act(List<LivingBeing> newJaguars,int hour)
     {
         incrementAge();
         incrementHunger();
         if(isAlive()) {
-            // checks to see if member of opposite gender is nearby to mate
             if(findMate(getLocation(),this)){
                 giveBirth(newJaguars);
-            }
-                        
-            // Move towards a source of food if found.
-            Location newLocation = findFood(this);
+            }            
             
-            if(newLocation == null) { 
-                // No food found - try to move to a free location.
-                newLocation = getField().freeAdjacentLocation(getLocation());
-            }
-            // See if it was possible to move.
-            if(newLocation != null) {
-                setLocation(newLocation);
-            }
-            else {
-                // Overcrowding.
-                setDead();
+            if(isEatingTime(hour) && isHungry()){
+                //System.out.println("eating time for jaguars and the food Level is "+ getFoodLevel());
+                Location newLocation = findFood(this);  // Move towards a source of food if found.
+                if (newLocation!=null){
+                    setLocation(newLocation);
+                }else{
+                    newLocation = getField().freeAdjacentLocation(getLocation());       // No food found - try to move to a free location.
+                }
+                
+                // See if it was possible to move.
+                if(newLocation != null) {
+                    setLocation(newLocation);
+                }
+                else {
+                    // Overcrowding.
+                    setDead();
+                }
             }
         }
     }
@@ -117,15 +128,17 @@ public class Jaguar extends Animal
             setDead();
         }
     }
-     private int getFood(){
+    
+    private int getFoodLevel(){
         return foodLevel;
     }
+    
     /**
      * Check whether or not this jaguar is to give birth at this step.
      * New births will be made into free adjacent locations.
      * @param newJaguar A list to return newly born jaguar.
      */
-    private void giveBirth(List<Animal> newJaguars)
+    private void giveBirth(List<LivingBeing> newJaguars)
     {
         // New jaguares are born into adjacent locations.
         // Get a list of adjacent free locations.
@@ -134,10 +147,14 @@ public class Jaguar extends Animal
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            Jaguar young = new Jaguar(false, field, loc,true);
+            Jaguar young = new Jaguar(false, field, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newJaguars.add(young);
         }
+    }
+    
+    private boolean isEatingTime(int hour){
+        return ((hour>=10 &&hour<=15)|| (hour>=21 && hour<=23));
     }
     /**
      * Generate a number representing the number of births,

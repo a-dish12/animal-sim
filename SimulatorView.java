@@ -85,6 +85,10 @@ public class SimulatorView extends JFrame
             return col;
         }
     }
+    
+    public int getHour(){
+        return stats.getHour();
+    }
 
     /**
      * Show the current status of the field.
@@ -98,7 +102,9 @@ public class SimulatorView extends JFrame
         }
             
         stepLabel.setText(STEP_PREFIX + step); // can be deleted
-        timeLabel.setText(stats.getDayAndTime(step));
+        stats.setDayAndTime(step);
+        String time= "Day: "+ stats.getDay() +" time: "+ String.format("%02d",stats.getHour())+ ":"+ String.format("%02d",stats.getMinute());
+        timeLabel.setText(time);
         stats.reset();
         
         fieldView.preparePaint();

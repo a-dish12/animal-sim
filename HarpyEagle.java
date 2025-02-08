@@ -14,7 +14,7 @@ public class HarpyEagle extends Animal
     // Characteristics shared by all Harpy Eaglees (class variables).
     private static final double CREATION_PROBABILITY = 0.06;
     // The age at which a Harpy Eagle can start to breed.
-    private static final int BREEDING_AGE = 9;
+    private static final int BREEDING_AGE =9;
     // The age to which a Harpy Eagle can live.
     private static final int MAX_AGE = 50;
     // The likelihood of a Harpy Eagle breeding.
@@ -25,6 +25,8 @@ public class HarpyEagle extends Animal
     // number of steps a Harpy Eagle can go before it has to eat again.
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
+    
+     private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Sloth.class);
     
     // Individual characteristics (instance fields).
     // The Harpy Eagle's age.
@@ -40,9 +42,9 @@ public class HarpyEagle extends Animal
      * @param field The field currently occupied.
      * @param location The location within the field.
      */
-    public HarpyEagle(boolean randomAge, Field field, Location location,boolean randomGender)
+    public HarpyEagle(boolean randomAge, Field field, Location location)
     {
-        super(field, location,true);
+        super(field, location);
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
             foodLevel = rand.nextInt(PredatorPrey.getFoodValue(Sloth.class));
@@ -56,36 +58,57 @@ public class HarpyEagle extends Animal
         return CREATION_PROBABILITY;
     }
     
+     public boolean isHungry(){
+        return getFoodLevel()<=(0.35)* MAX_FOOD_LEVEL;
+    }
+    
+      private int getFoodLevel(){
+        return foodLevel;
+    }
+    
     /**
      * This is what the Harpy Eagle does most of the time: it hunts for
      * rabbits. In the process, it might breed, die of hunger,
      * or die of old age.
+     * Harpy eagles either hunt(only time they move) or rest
      * @param field The field currently occupied.
-     * @param newHarpy Eagles A list to return newly born Harpy Eaglees.
+     * @param newHarpy Eagles A list to return newly born Harpy Eagles.
      */
-    public void act(List<Animal> newHarpyEagles)
+    public void act(List<LivingBeing> newHarpyEagles,int hour)
     {
         incrementAge();
         incrementHunger();
+        
+        
         if(isAlive()) {
             if(findMate(getLocation(),this)){
                 giveBirth(newHarpyEagles);
             }            
-            // Move towards a source of food if found.
-            Location newLocation = findFood(this);
-            if(newLocation == null) { 
-                // No food found - try to move to a free location.
-                newLocation = getField().freeAdjacentLocation(getLocation());
-            }
-            // See if it was possible to move.
-            if(newLocation != null) {
-                setLocation(newLocation);
-            }
-            else {
-                // Overcrowding.
-                setDead();
+            
+          
+            if(isEatingTime(hour) && isHungry()){
+                //System.out.println("eating time for eagles");
+                Location newLocation = findFood(this);  // Move towards a source of food if found.
+                if (newLocation!=null){
+                    setLocation(newLocation);
+                }else{
+                    newLocation = getField().freeAdjacentLocation(getLocation());       // No food found - try to move to a free location.
+                }
+                
+                // See if it was possible to move.
+                if(newLocation != null) {
+                    setLocation(newLocation);
+                }
+                else {
+                    // Overcrowding.
+                    setDead();
+                }
             }
         }
+    }
+    
+    private boolean isEatingTime(int hour){
+        return((hour>=6 &&hour<=10)|| hour>=15 &&hour<=20);
     }
     /**
      * changes the food level of the animal
@@ -116,15 +139,17 @@ public class HarpyEagle extends Animal
             setDead();
         }
     }
+    
     private int getFood(){
         return foodLevel;
     }
+    
     /**
      * Check whether or not this Harpy Eagle is to give birth at this step.
      * New births will be made into free adjacent locations.
      * @param newHarpy Eagles A list to return newly born Harpy Eaglees.
      */
-    private void giveBirth(List<Animal> newHarpyEagles)
+    private void giveBirth(List<LivingBeing> newHarpyEagles)
     {
         // New Harpy Eaglees are born into adjacent locations.
         // Get a list of adjacent free locations.
@@ -133,7 +158,7 @@ public class HarpyEagle extends Animal
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            HarpyEagle young = new HarpyEagle(false, field, loc,true);
+            HarpyEagle young = new HarpyEagle(false, field, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newHarpyEagles.add(young);
         }

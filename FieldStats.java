@@ -69,6 +69,34 @@ public class FieldStats
         return "Day: "+day+ " Time: "+String.format("%02d", hour) +":" + String.format("%02d", minute);
     }
     
+    public void setDayAndTime(int step){
+        if(step == 0){ // ensures default time stays in place rather than incrementing already
+        }
+        else {
+            step=step*60;
+            minute = step % 60;
+            if(minute == 0){
+                hour++;
+                if(hour == 24){
+                    day++;
+                    hour = 0;
+                }
+            }
+        }
+    }
+    
+    public int getMinute(){
+        return minute;
+    }
+    
+    public int getHour(){
+        return hour;
+    }
+    
+    public int getDay(){
+        return day;
+    }
+    
     /**
      * Invalidate the current set of statistics; reset all 
      * counts to zero.

@@ -1,3 +1,4 @@
+import java.util.List;
 
 /**
  * Write a description of class LivingBeing here.
@@ -5,7 +6,7 @@
  * @author (your name)
  * @version (a version number or a date)
  */
-public class LivingBeing
+public abstract class LivingBeing
 {
     private boolean alive;
     // The living being's field.
@@ -18,10 +19,20 @@ public class LivingBeing
      */
     public LivingBeing(Field field,Location location)
     {
+        if(field==null){
+            System.out.println("field is null,not good for "+ this.getClass().getSimpleName());
+        }
         this.field=field;
-        this.location=location;
+        setLocation(location);
         alive=true;
     }
+    //animal to living being
+    abstract public void act(List<LivingBeing> newLivingBeings,int hour);
+    
+    //animal to living being
+    
+    abstract public void setFoodLevel(int foodValue);
+    
      /**
      * Indicate that the living being is no longer alive.
      * It is removed from the field.
@@ -65,6 +76,14 @@ public class LivingBeing
     protected Field getField()
     {
         return field;
+    }
+    /**
+     * Check whether the animal is alive or not.
+     * @return true if the animal is still alive.
+     */
+    protected boolean isAlive()
+    {
+        return alive;
     }
 }
 

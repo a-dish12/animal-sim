@@ -17,6 +17,7 @@ public class PredatorPrey
         preys.put(HarpyEagle.class,Set.of(Monkey.class,Sloth.class));
         preys.put(Jaguar.class,Set.of(Monkey.class,Capybara.class));
         
+        
         preyFoodValue.put(Sloth.class,9);
         preyFoodValue.put(Capybara.class,15);
         preyFoodValue.put(Monkey.class,5);

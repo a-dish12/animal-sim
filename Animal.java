@@ -8,14 +8,8 @@ import java.util.Iterator;
  * @author David J. Barnes and Michael Kölling
  * @version 2016.02.29 (2)
  */
-public abstract class Animal
+public abstract class Animal extends LivingBeing
 {
-    // Whether the animal is alive or not.
-    private boolean alive;
-    // The animal's field.
-    private Field field;
-    // The animal's position in the field.
-    private Location location;
     // animal's gender
     private String gender;
     
@@ -29,21 +23,17 @@ public abstract class Animal
      * @param field The field currently occupied.
      * @param location The location within the field.
      */
-    public Animal(Field field, Location location,boolean randomGender)
+    public Animal(Field field, Location location)
     {
-        alive = true;
-        this.field = field;
-        setLocation(location);
-        if(randomGender){
-            gender= rand.nextBoolean() ? "MALE": "FEMALE";
-        }
+        super(field,location);
+        gender= rand.nextBoolean() ? "MALE": "FEMALE";
     }
     /**
      * Make this animal act - that is: make it do
      * whatever it wants/needs to do.
      * @param newAnimals A list to receive newly born animals.
      */
-    abstract public void act(List<Animal> newAnimals);
+    abstract public void act(List<LivingBeing> newLivingBeings,int hour);
     /**
      * changes the food level of the animal
      * @param the value received after consuming given prey
@@ -66,6 +56,8 @@ public abstract class Animal
 
     {
         Field field = getField();
+            
+            
         List<Location> adjacent = field.adjacentLocations(getLocation());
         Iterator<Location> it = adjacent.iterator();
         while(it.hasNext()) {           //iterates over all free nearby locations
@@ -77,12 +69,34 @@ public abstract class Animal
                     Animal creature= (Animal) animal;
                     creature.setDead();
                     predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
+                    System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
+                    return where;
+                }
+            }
+        } 
+        return null;
+       
+        /*
+        Iterator<Location> it = adjacent.iterator();
+        while(it.hasNext()) {           //iterates over all free nearby locations
+            Location where = it.next();
+            Object animal = field.getObjectAt(where); // gets Object at this location
+            if(PredatorPrey.canEat(predator.getClass(),animal)){                    //checks if animal instance can eat this object
+                if (animal instanceof Animal){              
+                    count++;
+                    Animal creature= (Animal) animal;
+                    creature.setDead();
+                    predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
+                    if (predator instanceof HarpyEagle){
+                        System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
+                    }
                     //System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
                     return where;
                 }
             }
         } 
         return null;
+        */
     }
     /**
      * Check whether the animal is alive or not.
@@ -90,16 +104,16 @@ public abstract class Animal
      */
     protected boolean isAlive()
     {
-        return alive;
+        return super.isAlive();
     }
     /**
      * returns whether there is a member of the same species but opposite gender nearby
      * @ param location - where the animal currently is, animalToMate - the actual animal
      */
     protected boolean findMate(Location location,Animal animalToMate){
-        List<Location> nearby=field.adjacentLocations(location);
+        List<Location> nearby=getField().adjacentLocations(location);
         for(Location loc: nearby ){
-            Object object = field.getObjectAt(loc);
+            Object object = getField().getObjectAt(loc);
             if(object instanceof Animal){           //check to see if animal
                 if(animalToMate.getClass()==object.getClass()){             //check to see if same species
                     Animal animalObject=(Animal) object;
@@ -121,12 +135,8 @@ public abstract class Animal
      */
     protected void setDead()
     {
-        alive = false;
-        if(location != null) {
-            field.clear(location);
-            location = null;
-            field = null;
-        }
+        //System.out.println(this.getClass().getSimpleName()+" died");
+        super.setDead();
     }
 
     /**
@@ -135,7 +145,7 @@ public abstract class Animal
      */
     protected Location getLocation()
     {
-        return location;
+        return super.getLocation();
     }
     
     /**
@@ -144,11 +154,7 @@ public abstract class Animal
      */
     protected void setLocation(Location newLocation)
     {
-        if(location != null) {
-            field.clear(location);
-        }
-        location = newLocation;
-        field.place(this, newLocation);
+       super.setLocation(newLocation);
     }
     
     /**
@@ -157,6 +163,6 @@ public abstract class Animal
      */
     protected Field getField()
     {
-        return field;
+        return super.getField();
     }
 }

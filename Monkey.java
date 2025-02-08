@@ -37,9 +37,9 @@ public class Monkey extends Animal
      * @param field The field currently occupied.
      * @param location The location within the field.
      */
-    public Monkey(boolean randomAge, Field field, Location location,boolean randomGender)
+    public Monkey(boolean randomAge, Field field, Location location)
     {
-        super(field, location,true);
+        super(field, location);
         age = 0;
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
@@ -61,7 +61,7 @@ public class Monkey extends Animal
      * around. Sometimes it will breed or die of old age.
      * @param newmonkeys A list to return newly born monkeys.
      */
-    public void act(List<Animal> newmonkeys)
+    public void act(List<LivingBeing> newmonkeys,int hour)
     {
         incrementAge();
         if(isAlive()) {
@@ -97,7 +97,7 @@ public class Monkey extends Animal
      * New births will be made into free adjacent locations.
      * @param newmonkeys A list to return newly born monkeys.
      */
-    private void giveBirth(List<Animal> newmonkeys)
+    private void giveBirth(List<LivingBeing> newmonkeys)
     {
         // New monkeys are born into adjacent locations.
         // Get a list of adjacent free locations.
@@ -106,7 +106,7 @@ public class Monkey extends Animal
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            Monkey young = new Monkey(false, field, loc,true);
+            Monkey young = new Monkey(false, field, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newmonkeys.add(young);
         }

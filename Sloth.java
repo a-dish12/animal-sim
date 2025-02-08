@@ -15,11 +15,11 @@ public class Sloth extends Animal
     // The age at which a sloth can start to breed.
     private static final int BREEDING_AGE = 5;
     // The age to which a sloth can live.
-    private static final int MAX_AGE = 60;
+    private static final int MAX_AGE = 40;
     // The likelihood of a sloth breeding.
-    private static final double BREEDING_PROBABILITY = 0.9;
+    private static final double BREEDING_PROBABILITY = 0.4;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 12;
+    private static final int MAX_LITTER_SIZE = 6;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
@@ -37,9 +37,9 @@ public class Sloth extends Animal
      * @param field The field currently occupied.
      * @param location The location within the field.
      */
-    public Sloth(boolean randomAge, Field field, Location location,boolean randomGender)
+    public Sloth(boolean randomAge, Field field, Location location)
     {
-        super(field, location,true);
+        super(field, location);
         age = 0;
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
@@ -61,7 +61,7 @@ public class Sloth extends Animal
      * around. Sometimes it will breed or die of old age.
      * @param newsloths A list to return newly born sloths.
      */
-    public void act(List<Animal> newsloths)
+    public void act(List<LivingBeing> newsloths,int hour)
     {
         incrementAge();
         if(isAlive()) {
@@ -97,7 +97,7 @@ public class Sloth extends Animal
      * New births will be made into free adjacent locations.
      * @param newsloths A list to return newly born sloths.
      */
-    private void giveBirth(List<Animal> newsloths)
+    private void giveBirth(List<LivingBeing> newsloths)
     {
         // New sloths are born into adjacent locations.
         // Get a list of adjacent free locations.
@@ -106,7 +106,7 @@ public class Sloth extends Animal
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            Sloth young = new Sloth(false, field, loc,true);
+            Sloth young = new Sloth(false, field, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newsloths.add(young);
         }
