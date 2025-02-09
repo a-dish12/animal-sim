@@ -87,7 +87,7 @@ public class HarpyEagle extends Animal
             
           
             if(isEatingTime(hour) && isHungry()){
-                //System.out.println("eating time for eagles");
+                System.out.println("eating time for eagles");
                 Location newLocation = findFood(this);  // Move towards a source of food if found.
                 if (newLocation!=null){
                     setLocation(newLocation);
@@ -110,6 +110,8 @@ public class HarpyEagle extends Animal
     private boolean isEatingTime(int hour){
         return((hour>=6 &&hour<=10)|| hour>=15 &&hour<=20);
     }
+    
+    
     /**
      * changes the food level of the animal
      * @param the value received after consuming given prey

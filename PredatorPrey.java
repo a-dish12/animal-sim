@@ -9,18 +9,22 @@ import java.util.Set;
 public class PredatorPrey
 {
     //HashMap storing the preys of each predator
-    private static final HashMap<Class <? extends Animal>,Set<Object>> preys= new HashMap<>();
+    private static final HashMap<Class <? extends LivingBeing>,Set<Object>> preys= new HashMap<>();
     //HashMap storing the food value of each prey
-    private static final HashMap<Class <? extends Animal>,Integer> preyFoodValue= new HashMap<>();
+    private static final HashMap<Class <? extends LivingBeing>,Integer> preyFoodValue= new HashMap<>();
     
     static{
         preys.put(HarpyEagle.class,Set.of(Monkey.class,Sloth.class));
         preys.put(Jaguar.class,Set.of(Monkey.class,Capybara.class));
+        preys.put(Monkey.class,Set.of(Plant.class));
+        preys.put(Capybara.class,Set.of(Plant.class));
+        preys.put(Sloth.class,Set.of(Plant.class));
         
         
         preyFoodValue.put(Sloth.class,9);
         preyFoodValue.put(Capybara.class,15);
-        preyFoodValue.put(Monkey.class,5);
+        preyFoodValue.put(Monkey.class,7);
+        preyFoodValue.put(Plant.class,4);
     }
     
     /**
@@ -38,7 +42,7 @@ public class PredatorPrey
      * returns food value associated with prey
      * @param prey the animal being eaten
      */
-    public static int getFoodValue(Class<? extends Animal> prey){
+    public static int getFoodValue(Class<? extends LivingBeing> prey){
         return preyFoodValue.get(prey);
     }
 }

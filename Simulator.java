@@ -68,6 +68,7 @@ public class Simulator
         view.setColor(Jaguar.class,Color.red);
         view.setColor(Capybara.class,Color.magenta);
         view.setColor(Monkey.class,Color.yellow);
+        view.setColor(Plant.class,Color.green);
         
         // Setup a valid starting point.
         reset();
@@ -128,7 +129,7 @@ public class Simulator
             LivingBeing livingBeing = it.next();
             livingBeing.act(newLivingBeings,hour);
             //System.out.println("hour is "+hour);
-            if(! livingBeing.isAlive()) {
+            if(!livingBeing.isAlive()) {
                 it.remove();
             }
         }
@@ -172,7 +173,7 @@ public class Simulator
                     try{
                         double probability = (double) livingBeingClass.getMethod("getCreationProbability").invoke(null);
                         if (rand.nextDouble()<= probability){
-                            // ADD BACK System.out.println("animal added to field");
+                            //System.out.println("animal added to field");
                             Location location = new Location(row,col);
                             Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Field.class,Location.class);
                             LivingBeing livingBeing = constructor.newInstance(true,field,location);

@@ -23,6 +23,11 @@ public class Sloth extends Animal
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
+    //max foodValue of animal
+    private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Plant.class);
+    // likelihood of dispersing seed
+    private static double SEED_DISPERSION_PROBABILITY=0.4;
+    
     // Individual characteristics (instance fields).
     
     // The sloth's age.
@@ -45,6 +50,9 @@ public class Sloth extends Animal
             age = rand.nextInt(MAX_AGE);
         }
     }
+    /**
+     * returns the likelihood of this animal spawning when field is first created
+     */
     public static double getCreationProbability(){
         return CREATION_PROBABILITY;
     }
@@ -57,25 +65,88 @@ public class Sloth extends Animal
     }
     
     /**
+     * Make this sloth more hungry. This could result in the sloth's death.
+     */
+    private void incrementHunger()
+    {
+        foodLevel--;
+        if(foodLevel <= 0) {
+            setDead();
+            System.out.println("died of hunger");
+        }
+    }
+    /**
+     * returns sloth's food level
+     */
+    private int getFoodLevel(){
+        return foodLevel;
+    }
+    
+    /**
      * This is what the sloth does most of the time - it runs 
      * around. Sometimes it will breed or die of old age.
+     * The sloth is a plant eater and may disperse seeds after
+     * eating the plant
      * @param newsloths A list to return newly born sloths.
      */
-    public void act(List<LivingBeing> newsloths,int hour)
+    public void act(List<LivingBeing> newSlothsAndPlants,int hour)
     {
         incrementAge();
+        incrementHunger();
         if(isAlive()) {
             if(findMate(getLocation(),this)){
-                giveBirth(newsloths);
+                giveBirth(newSlothsAndPlants);
             }            
             // Try to move into a free location.
-            Location newLocation = getField().freeAdjacentLocation(getLocation());
-            if(newLocation != null) {
-                setLocation(newLocation);
+            Location newLocation=null;
+            
+            if (isEatingTime(hour) && isHungry()){
+                //System.out.println("food level is : "+ foodLevel);
+                newLocation = findFood(this);  // Move towards a source of food if found.
+                if (newLocation!=null){
+                    setLocation(newLocation);
+                }
+                disperseSeeds(newSlothsAndPlants);      //disperse seeds
             }
-            else {
-                // Overcrowding.
-                setDead();
+            
+            newLocation = getField().freeAdjacentLocation(getLocation());
+            
+            if(newLocation!=null){          //still move to a new location irrespective of whether food was found 
+                setLocation(newLocation);
+            }else{
+                setDead();  //overcrowding
+                //System.out.println("died overcrowded");
+            }
+        }
+    }
+    /**
+     * returns whether animal is hungry or not
+     */
+    private boolean isHungry(){
+        return getFoodLevel()<=(0.35)* MAX_FOOD_LEVEL;
+    }
+    /**
+     * returns whether animal should be eating based on current hour
+     * @param hour refers to the current hour
+     */
+    private boolean isEatingTime(int hour){
+        return (hour>=00 && hour<=19);
+    }
+    /**
+     * this creates new plants to be added to field
+     * uses similar concept as breeding for animals
+     * @param newSlothsAndPlants will contain new living Beings
+     */
+    private void disperseSeeds(List<LivingBeing> newSlothsAndPlants){
+        Field field = getField();
+        List<Location> free = field.getFreeAdjacentLocations(getLocation());
+        int newSeeds=Plant.getNumberOfSeeds();
+        if(rand.nextDouble()<=SEED_DISPERSION_PROBABILITY){ // if animal will disperse seed or not
+            for (int s=0; s<newSeeds && free.size()>0;s++){
+                Location loc= free.remove(0);
+                Plant plant= new Plant(false,field,loc);
+                //System.out.println("new plant added");
+                newSlothsAndPlants.add(plant);
             }
         }
     }
@@ -89,6 +160,7 @@ public class Sloth extends Animal
         age++;
         if(age > MAX_AGE) {
             setDead();
+            System.out.println("sloth died old age");
         }
     }
     

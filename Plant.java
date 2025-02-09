@@ -14,6 +14,8 @@ public class Plant extends LivingBeing
     //max age of plant
     private static final int MAX_AGE = 70;
     
+    private static final int MAX_NEW_SEEDS=4;
+    
     
     private static final Random rand = Randomizer.getRandom();
     private int age;
@@ -30,19 +32,37 @@ public class Plant extends LivingBeing
             age = rand.nextInt(MAX_AGE);
        }
     }
+    
+    public static int getNumberOfSeeds(){
+        return rand.nextInt(MAX_NEW_SEEDS);
+    }
+    
+    
     /**
      * returns the creation probability
      */
-    public double getCreationProbability(){
+    public static double getCreationProbability(){
         return CREATION_PROBABILITY;
     }
+    
     
     public void setFoodLevel(int foodValue){
         
     }
     
     public void act(List<LivingBeing> newPlants,int hour){
-        
+        incrementAge();
     }
     
+    public boolean isEatingTime(int hour){
+        return (hour>=6 && hour<=18);
+    }
+    
+    private void incrementAge()
+    {
+        age++;
+        if(age > MAX_AGE) {
+            setDead();
+        }
+    }
 }

@@ -14,13 +14,13 @@ public class Jaguar extends Animal
     // Characteristics shared by all jaguares (class variables).
     private static final double CREATION_PROBABILITY=0.05;
     // The age at which a jaguar can start to breed.
-    private static final int BREEDING_AGE = 12;
+    private static final int BREEDING_AGE = 10;
     // The age to which a jaguar can live.
-    private static final int MAX_AGE = 20;
+    private static final int MAX_AGE = 30;
     // The likelihood of a jaguar breeding.
-    private static final double BREEDING_PROBABILITY = 0.3;
+    private static final double BREEDING_PROBABILITY = 0.4;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 2;
+    private static final int MAX_LITTER_SIZE = 3;
     
     private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Capybara.class);
     
@@ -60,7 +60,7 @@ public class Jaguar extends Animal
         return CREATION_PROBABILITY;
     }
     
-    public boolean isHungry(){
+    private boolean isHungry(){
         return getFoodLevel()<=(0.35)* MAX_FOOD_LEVEL;
     }
     
@@ -80,6 +80,24 @@ public class Jaguar extends Animal
                 giveBirth(newJaguars);
             }            
             
+            Location newLocation=null;
+            if (isEatingTime(hour) && isHungry()){
+                //System.out.println("food level is : "+foodLevel);
+                newLocation = findFood(this);  // Move towards a source of food if found.
+                if (newLocation!=null){
+                    setLocation(newLocation);
+                    //System.out.println("Jaguar ate");
+                }
+                
+            }
+            newLocation = getField().freeAdjacentLocation(getLocation());       // move to a new location irrespective of whether food was found
+            if(newLocation!=null){
+                setLocation(newLocation);
+            }else{
+                setDead();  //overcrowding
+                //System.out.println("died overcrowded");
+            }
+            /*
             if(isEatingTime(hour) && isHungry()){
                 //System.out.println("eating time for jaguars and the food Level is "+ getFoodLevel());
                 Location newLocation = findFood(this);  // Move towards a source of food if found.
@@ -98,6 +116,7 @@ public class Jaguar extends Animal
                     setDead();
                 }
             }
+            */
         }
     }
     /**
@@ -126,6 +145,7 @@ public class Jaguar extends Animal
         foodLevel--;
         if(foodLevel <= 0) {
             setDead();
+            //System.out.println("jaguar died of hunger");
         }
     }
     
@@ -154,8 +174,9 @@ public class Jaguar extends Animal
     }
     
     private boolean isEatingTime(int hour){
-        return ((hour>=10 &&hour<=15)|| (hour>=21 && hour<=23));
+        return ((hour>=6 &&hour<=15)|| (hour>=21 && hour<=23));
     }
+    
     /**
      * Generate a number representing the number of births,
      * if it can breed.

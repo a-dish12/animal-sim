@@ -56,47 +56,21 @@ public abstract class Animal extends LivingBeing
 
     {
         Field field = getField();
-            
-            
         List<Location> adjacent = field.adjacentLocations(getLocation());
         Iterator<Location> it = adjacent.iterator();
         while(it.hasNext()) {           //iterates over all free nearby locations
             Location where = it.next();
-            Object animal = field.getObjectAt(where); // gets Object at this location
-            if(PredatorPrey.canEat(predator.getClass(),animal)){                    //checks if animal instance can eat this object
-                if (animal instanceof Animal){              
-                    count++;
-                    Animal creature= (Animal) animal;
-                    creature.setDead();
-                    predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
-                    System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
-                    return where;
-                }
+            Object livingBeing = field.getObjectAt(where); // gets Object at this location
+            if(PredatorPrey.canEat(predator.getClass(),livingBeing)){                    //checks if animal instance can eat this object      
+                count++;
+                LivingBeing creature= (LivingBeing) livingBeing;
+                creature.setDead();
+                predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
+                System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
+                return where;
             }
         } 
         return null;
-       
-        /*
-        Iterator<Location> it = adjacent.iterator();
-        while(it.hasNext()) {           //iterates over all free nearby locations
-            Location where = it.next();
-            Object animal = field.getObjectAt(where); // gets Object at this location
-            if(PredatorPrey.canEat(predator.getClass(),animal)){                    //checks if animal instance can eat this object
-                if (animal instanceof Animal){              
-                    count++;
-                    Animal creature= (Animal) animal;
-                    creature.setDead();
-                    predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
-                    if (predator instanceof HarpyEagle){
-                        System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
-                    }
-                    //System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
-                    return where;
-                }
-            }
-        } 
-        return null;
-        */
     }
     /**
      * Check whether the animal is alive or not.
@@ -114,7 +88,7 @@ public abstract class Animal extends LivingBeing
         List<Location> nearby=getField().adjacentLocations(location);
         for(Location loc: nearby ){
             Object object = getField().getObjectAt(loc);
-            if(object instanceof Animal){           //check to see if animal
+            if(object !=null){              //check to see if living being
                 if(animalToMate.getClass()==object.getClass()){             //check to see if same species
                     Animal animalObject=(Animal) object;
                     if(animalToMate.getGender()!=animalObject.getGender()){         //checks to see if opposite gender
