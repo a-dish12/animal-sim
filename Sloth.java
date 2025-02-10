@@ -15,11 +15,11 @@ public class Sloth extends Animal
     // The age at which a sloth can start to breed.
     private static final int BREEDING_AGE = 5;
     // The age to which a sloth can live.
-    private static final int MAX_AGE = 40;
+    private static final int MAX_AGE = 50;
     // The likelihood of a sloth breeding.
-    private static final double BREEDING_PROBABILITY = 0.4;
+    private static final double BREEDING_PROBABILITY = 0.5;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 6;
+    private static final int MAX_LITTER_SIZE = 8;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
@@ -45,10 +45,13 @@ public class Sloth extends Animal
     public Sloth(boolean randomAge, Field field, Location location)
     {
         super(field, location);
-        age = 0;
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
         }
+        else {
+            age = 0;
+        }
+        foodLevel = PredatorPrey.getFoodValue(Plant.class);
     }
     /**
      * returns the likelihood of this animal spawning when field is first created
@@ -72,7 +75,7 @@ public class Sloth extends Animal
         foodLevel--;
         if(foodLevel <= 0) {
             setDead();
-            System.out.println("died of hunger");
+            //System.out.println("died of hunger");
         }
     }
     /**
@@ -100,7 +103,7 @@ public class Sloth extends Animal
             // Try to move into a free location.
             Location newLocation=null;
             
-            if (isEatingTime(hour) && isHungry()){
+            if (isEatingTime(hour) ){
                 //System.out.println("food level is : "+ foodLevel);
                 newLocation = findFood(this);  // Move towards a source of food if found.
                 if (newLocation!=null){
@@ -160,7 +163,7 @@ public class Sloth extends Animal
         age++;
         if(age > MAX_AGE) {
             setDead();
-            System.out.println("sloth died old age");
+            //System.out.println("sloth died old age");
         }
     }
     

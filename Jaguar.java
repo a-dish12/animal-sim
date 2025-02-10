@@ -20,7 +20,7 @@ public class Jaguar extends Animal
     // The likelihood of a jaguar breeding.
     private static final double BREEDING_PROBABILITY = 0.4;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 3;
+    private static final int MAX_LITTER_SIZE = 4;
     
     private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Capybara.class);
     
@@ -82,6 +82,7 @@ public class Jaguar extends Animal
             
             Location newLocation=null;
             if (isEatingTime(hour) && isHungry()){
+                
                 //System.out.println("food level is : "+foodLevel);
                 newLocation = findFood(this);  // Move towards a source of food if found.
                 if (newLocation!=null){
@@ -174,7 +175,7 @@ public class Jaguar extends Animal
     }
     
     private boolean isEatingTime(int hour){
-        return ((hour>=6 &&hour<=15)|| (hour>=21 && hour<=23));
+        return true;
     }
     
     /**

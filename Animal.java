@@ -66,7 +66,10 @@ public abstract class Animal extends LivingBeing
                 LivingBeing creature= (LivingBeing) livingBeing;
                 creature.setDead();
                 predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
-                System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
+                if (predator instanceof Jaguar || predator instanceof HarpyEagle){
+                    System.out.println(predator.getClass().getSimpleName() + " ate " +creature.getClass().getSimpleName());
+                }
+                
                 return where;
             }
         } 

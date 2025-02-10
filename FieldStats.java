@@ -18,7 +18,6 @@ public class FieldStats
     private int day;
     private int hour;
     private int minute;
-
     /**
      * Construct a FieldStats object.
      */

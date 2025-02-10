@@ -11,15 +11,15 @@ import java.util.Random;
 public class Capybara extends Animal
 {
     // Characteristics shared by all capybaras (class variables).
-    private static final double CREATION_PROBABILITY = 0.09;
+    private static final double CREATION_PROBABILITY = 0.08;
     // The age at which a capybara can start to breed.
-    private static final int BREEDING_AGE = 5;
+    private static final int BREEDING_AGE = 15;
     // The age to which a capybara can live.
-    private static final int MAX_AGE = 30;
+    private static final int MAX_AGE = 40;
     // The likelihood of a capybara breeding.
     private static final double BREEDING_PROBABILITY = 0.6;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 5;
+    private static final int MAX_LITTER_SIZE = 7;
     //max foodValue of animal
     private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Plant.class);
     // likelihood of dispersing seed
@@ -45,14 +45,13 @@ public class Capybara extends Animal
     public Capybara(boolean randomAge, Field field, Location location)
     {
         super(field, location);
-        if(randomAge) {
+       if(randomAge) {
             age = rand.nextInt(MAX_AGE);
-            foodLevel = rand.nextInt(PredatorPrey.getFoodValue(Plant.class));
         }
         else {
             age = 0;
-            foodLevel = PredatorPrey.getFoodValue(Plant.class);
         }
+       foodLevel = PredatorPrey.getFoodValue(Plant.class);
     }
     
     public static double getCreationProbability(){
@@ -107,7 +106,7 @@ public class Capybara extends Animal
     }
     
     private boolean isEatingTime(int hour){
-        return (hour>=00 && hour<=19);
+        return true;
     }
     
     private void disperseSeeds(List<LivingBeing> newPlants){

@@ -3,6 +3,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 /**
  * Represent a rectangular grid of field positions.
@@ -20,6 +21,8 @@ public class Field
     private int depth, width;
     // Storage for the animals.
     private Object[][] field;
+    // to keep track of weather.
+    private Weather weather;
 
     /**
      * Represent a field of the given dimensions.
@@ -31,6 +34,7 @@ public class Field
         this.depth = depth;
         this.width = width;
         field = new Object[depth][width];
+        weather=Weather.SUNNY;  // initialise weather to sunny.
     }
     
     /**
@@ -41,6 +45,25 @@ public class Field
         for(int row = 0; row < depth; row++) {
             for(int col = 0; col < width; col++) {
                 field[row][col] = null;
+            }
+        }
+    }
+    /**
+     * will attempt to change weather after a given number of steps 
+     * each type of weather will have some probabilities associated with it
+     * 
+     * Weather will need to stay the same for a given number of steps so that 
+     * it does not constantly change(that is my pov, please feel free to implement it differently)
+     * we could set it to change after a given number of steps and then use the probs
+     * 
+     */
+    public void changeWeather(){
+        //double prob= rand.nextDouble();
+        Set<Weather> weathers= Weather.getWeathers();
+        
+        for (Weather w: weathers){
+            if(rand.nextDouble()<= w.getProb()){
+                weather=w;
             }
         }
     }

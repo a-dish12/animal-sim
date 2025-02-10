@@ -12,15 +12,15 @@ import java.util.Random;
 public class HarpyEagle extends Animal
 {
     // Characteristics shared by all Harpy Eaglees (class variables).
-    private static final double CREATION_PROBABILITY = 0.06;
+    private static final double CREATION_PROBABILITY = 0.05;
     // The age at which a Harpy Eagle can start to breed.
-    private static final int BREEDING_AGE =9;
+    private static final int BREEDING_AGE =13;
     // The age to which a Harpy Eagle can live.
-    private static final int MAX_AGE = 50;
+    private static final int MAX_AGE = 27;
     // The likelihood of a Harpy Eagle breeding.
-    private static final double BREEDING_PROBABILITY = 0.4;
+    private static final double BREEDING_PROBABILITY = 0.3;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 3;
+    private static final int MAX_LITTER_SIZE = 2;
     // The food value of a single rabbit. In effect, this is the
     // number of steps a Harpy Eagle can go before it has to eat again.
     // A shared random number generator to control breeding.
@@ -58,7 +58,7 @@ public class HarpyEagle extends Animal
         return CREATION_PROBABILITY;
     }
     
-     public boolean isHungry(){
+    public boolean isHungry(){
         return getFoodLevel()<=(0.35)* MAX_FOOD_LEVEL;
     }
     
@@ -86,8 +86,8 @@ public class HarpyEagle extends Animal
             }            
             
           
-            if(isEatingTime(hour) && isHungry()){
-                System.out.println("eating time for eagles");
+            if(isEatingTime(hour) &&isHungry()){
+                //System.out.println("eating time for eagles");
                 Location newLocation = findFood(this);  // Move towards a source of food if found.
                 if (newLocation!=null){
                     setLocation(newLocation);
@@ -108,7 +108,7 @@ public class HarpyEagle extends Animal
     }
     
     private boolean isEatingTime(int hour){
-        return((hour>=6 &&hour<=10)|| hour>=15 &&hour<=20);
+        return((hour>=00 &&hour<=8)|| hour>=17 &&hour<=20);
     }
     
     

@@ -15,16 +15,17 @@ public class PredatorPrey
     
     static{
         preys.put(HarpyEagle.class,Set.of(Monkey.class,Sloth.class));
-        preys.put(Jaguar.class,Set.of(Monkey.class,Capybara.class));
+        preys.put(Jaguar.class,Set.of(Monkey.class,Capybara.class,Sloth.class,HarpyEagle.class));
         preys.put(Monkey.class,Set.of(Plant.class));
         preys.put(Capybara.class,Set.of(Plant.class));
         preys.put(Sloth.class,Set.of(Plant.class));
         
         
-        preyFoodValue.put(Sloth.class,9);
-        preyFoodValue.put(Capybara.class,15);
-        preyFoodValue.put(Monkey.class,7);
-        preyFoodValue.put(Plant.class,4);
+        preyFoodValue.put(Sloth.class,15);
+        preyFoodValue.put(Capybara.class,20);
+        preyFoodValue.put(Monkey.class,13);
+        preyFoodValue.put(Plant.class,10);
+        preyFoodValue.put(HarpyEagle.class,13);
     }
     
     /**

@@ -19,7 +19,7 @@ public class Monkey extends Animal
     // The likelihood of a monkey breeding.
     private static final double BREEDING_PROBABILITY = 0.5;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 5;
+    private static final int MAX_LITTER_SIZE = 7;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
@@ -27,7 +27,7 @@ public class Monkey extends Animal
     private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Plant.class);
     
     // likelihood of dispersing seed
-    private static double SEED_DISPERSION_PROBABILITY=0.4;
+    private static double SEED_DISPERSION_PROBABILITY=0.6;
     // Individual characteristics (instance fields).
     
     // The monkey's age.
@@ -45,14 +45,13 @@ public class Monkey extends Animal
     public Monkey(boolean randomAge, Field field, Location location)
     {
         super(field, location);
-        if(randomAge) {
+       if(randomAge) {
             age = rand.nextInt(MAX_AGE);
-            foodLevel = rand.nextInt(PredatorPrey.getFoodValue(Plant.class));
         }
         else {
             age = 0;
-            foodLevel = PredatorPrey.getFoodValue(Plant.class);
         }
+       foodLevel = PredatorPrey.getFoodValue(Plant.class);
     }
     public static double getCreationProbability(){
         return CREATION_PROBABILITY;
@@ -83,7 +82,7 @@ public class Monkey extends Animal
             
             // Try to move into a free location.
             Location newLocation=null;
-            if (isEatingTime(hour) && isHungry()){
+            if (isEatingTime(hour)){
                 //System.out.println("food level is : "+foodLevel);
                 newLocation = findFood(this);  // Move towards a source of food if found.
                 if (newLocation!=null){
@@ -110,7 +109,7 @@ public class Monkey extends Animal
             for (int s=0; s<newSeeds && free.size()>0;s++){
                 Location loc= free.remove(0);
                 Plant plant= new Plant(false,field,loc);
-                System.out.println("new plant added by monkey");
+                //System.out.println("new plant added by monkey");
                 newPlants.add(plant);
             }
         }
@@ -167,7 +166,7 @@ public class Monkey extends Animal
     }
     
     private boolean isEatingTime(int hour){
-        return ((hour>=9 && hour<=24)||(hour>=0 && hour<=4));
+        return true;
     }
         
     /**

@@ -25,7 +25,8 @@ public class SimulatorView extends JFrame
     private final String STEP_PREFIX = "Step: ";
     private final String POPULATION_PREFIX = "Population: ";
     private final String TIME_PREFIX = "Time: ";
-    private JLabel stepLabel, population, timeLabel;
+    private final String WEATHER_PREFIX = "Weather";
+    private JLabel stepLabel, population, timeLabel,weatherLabel;
     private FieldView fieldView;
     
     // A map for storing colors for participants in the simulation
@@ -47,6 +48,8 @@ public class SimulatorView extends JFrame
         stepLabel = new JLabel(STEP_PREFIX, JLabel.CENTER); // can be deleted
         population = new JLabel(POPULATION_PREFIX, JLabel.CENTER);
         timeLabel = new JLabel(TIME_PREFIX, JLabel.CENTER);
+        weatherLabel= new JLabel(WEATHER_PREFIX,JLabel.CENTER);
+        
         
         setLocation(100, 50);
         

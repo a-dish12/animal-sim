@@ -16,9 +16,9 @@ public class Simulator
 {
     // Constants representing configuration information for the simulation.
     // The default width for the grid.
-    private static final int DEFAULT_WIDTH = 120;
+    private static final int DEFAULT_WIDTH = 150;
     // The default depth of the grid.
-    private static final int DEFAULT_DEPTH = 80;
+    private static final int DEFAULT_DEPTH = 150;
     
 
     // List of animals in the field.
@@ -106,22 +106,12 @@ public class Simulator
         step++;
         System.out.println(step);
         int hour=view.getHour();
+        System.out.println("just before changeWeather method is called");
+        field.changeWeather();
         // Provide space for newborn animals. 
         //List<Animal> newAnimals = new ArrayList<>();  
         // animal to living Being
         List<LivingBeing> newLivingBeings= new ArrayList<>();
-        
-        // Let all preys and predators act.
-        /*
-        for(Iterator<Animal> it = animals.iterator(); it.hasNext(); ) {
-            Animal animal = it.next();
-            animal.act(newAnimals,hour);
-            //System.out.println("hour is "+hour);
-            if(! animal.isAlive()) {
-                it.remove();
-            }
-        }
-        */
         
         //animal to living being
         
