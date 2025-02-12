@@ -26,7 +26,7 @@ public class Plant extends LivingBeing
      */
     public Plant(boolean randomAge,Field field, Location location)
     {
-       super(field,location);
+       super(field, location);
        age = 0;
        if(randomAge) {
             age = rand.nextInt(MAX_AGE);
@@ -51,7 +51,14 @@ public class Plant extends LivingBeing
     }
     
     public void act(List<LivingBeing> newPlants,int hour){
-        incrementAge();
+        Field cfield = super.getField();
+        Weather currentWeather = cfield.getWeather();
+        if((currentWeather == Weather.RAINY || currentWeather == Weather.SUNNY) && isEatingTime(hour)) {
+            incrementAge();
+        }
+        else{
+            System.out.println("Currently foggy or windy hence cannot grow...");
+        }
     }
     
     public boolean isEatingTime(int hour){

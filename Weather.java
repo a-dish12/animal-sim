@@ -10,13 +10,12 @@ import java.util.EnumSet;
  */
 public enum Weather
 {
-    SUNNY(0.2),RAINY(0.4),WINDY(0.8),FOGGY(1.0);
-    
+    SUNNY(0.2),RAINY(0.4),WINDY(0.8),FOGGY(0.2);
+
     private static Set<Weather> weathers= EnumSet.allOf(Weather.class);
     private double prob;
-    private 
     
-    Weather(double prob){
+    private Weather(double prob){
         this.prob=prob;
     }
     /**

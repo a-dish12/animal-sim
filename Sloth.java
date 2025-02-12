@@ -109,7 +109,8 @@ public class Sloth extends Animal
                 if (newLocation!=null){
                     setLocation(newLocation);
                 }
-                disperseSeeds(newSlothsAndPlants);      //disperse seeds
+                
+                    disperseSeeds(newSlothsAndPlants);      //disperse seeds
             }
             
             newLocation = getField().freeAdjacentLocation(getLocation());

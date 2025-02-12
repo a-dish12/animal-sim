@@ -60,12 +60,15 @@ public class Field
     public void changeWeather(){
         //double prob= rand.nextDouble();
         Set<Weather> weathers= Weather.getWeathers();
-        
         for (Weather w: weathers){
             if(rand.nextDouble()<= w.getProb()){
                 weather=w;
             }
         }
+    }
+    
+    public Weather getWeather(){
+        return weather;
     }
     
     /**
