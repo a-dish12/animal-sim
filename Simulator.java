@@ -104,10 +104,9 @@ public class Simulator
     public void simulateOneStep()
     {
         step++;
-        System.out.println(step);
         int hour=view.getHour();
-        System.out.println("just before changeWeather method is called");
         field.changeWeather();
+        System.out.println(field.getWeather().name());
         // Provide space for newborn animals. 
         //List<Animal> newAnimals = new ArrayList<>();  
         // animal to living Being
@@ -117,8 +116,11 @@ public class Simulator
         
         for(Iterator<LivingBeing> it = livingBeings.iterator(); it.hasNext(); ) {
             LivingBeing livingBeing = it.next();
+            if(!livingBeing.isAlive()) {
+                it.remove();
+                continue;
+            }
             livingBeing.act(newLivingBeings,hour);
-            //System.out.println("hour is "+hour);
             if(!livingBeing.isAlive()) {
                 it.remove();
             }

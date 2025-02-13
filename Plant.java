@@ -51,8 +51,7 @@ public class Plant extends LivingBeing
     }
     
     public void act(List<LivingBeing> newPlants,int hour){
-        Field cfield = super.getField();
-        Weather currentWeather = cfield.getWeather();
+        Weather currentWeather = super.getField().getWeather();
         if((currentWeather == Weather.RAINY || currentWeather == Weather.SUNNY) && isEatingTime(hour)) {
             incrementAge();
         }
