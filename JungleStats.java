@@ -3,13 +3,13 @@ import java.util.HashMap;
 
 /**
  * This class collects and provides some statistical data on the state 
- * of a field. It is flexible: it will create and maintain a counter 
- * for any class of object that is found within the field.
+ * of a jungle. It is flexible: it will create and maintain a counter 
+ * for any class of object that is found within the jungle.
  * 
  * @author David J. Barnes and Michael Kölling
  * @version 2016.02.29
  */
-public class FieldStats
+public class JungleStats
 {
     // Counters for each type of entity (fox, rabbit, etc.) in the simulation.
     private HashMap<Class, Counter> counters;
@@ -19,9 +19,9 @@ public class FieldStats
     private int hour;
     private int minute;
     /**
-     * Construct a FieldStats object.
+     * Construct a JungleStats object.
      */
-    public FieldStats()
+    public JungleStats()
     {
         // Set up a collection for counters for each type of animal that
         // we might find
@@ -33,14 +33,14 @@ public class FieldStats
     }
 
     /**
-     * Get details of what is in the field.
-     * @return A string describing what is in the field.
+     * Get details of what is in the jungle.
+     * @return A string describing what is in the jungle.
      */
-    public String getPopulationDetails(Field field)
+    public String getPopulationDetails(Jungle jungle)
     {
         StringBuffer buffer = new StringBuffer();
         if(!countsValid) {
-            generateCounts(field);
+            generateCounts(jungle);
         }
         for(Class key : counters.keySet()) {
             Counter info = counters.get(key);
@@ -138,12 +138,12 @@ public class FieldStats
      * I.e., should it continue to run.
      * @return true If there is more than one species alive.
      */
-    public boolean isViable(Field field)
+    public boolean isViable(Jungle jungle)
     {
         // How many counts are non-zero.
         int nonZero = 0;
         if(!countsValid) {
-            generateCounts(field);
+            generateCounts(jungle);
         }
         for(Class key : counters.keySet()) {
             Counter info = counters.get(key);
@@ -157,16 +157,16 @@ public class FieldStats
     /**
      * Generate counts of the number of foxes and rabbits.
      * These are not kept up to date as foxes and rabbits
-     * are placed in the field, but only when a request
+     * are placed in the jungle, but only when a request
      * is made for the information.
-     * @param field The field to generate the stats for.
+     * @param jungle The jungle to generate the stats for.
      */
-    private void generateCounts(Field field)
+    private void generateCounts(Jungle jungle)
     {
         reset();
-        for(int row = 0; row < field.getDepth(); row++) {
-            for(int col = 0; col < field.getWidth(); col++) {
-                Object animal = field.getObjectAt(row, col);
+        for(int row = 0; row < jungle.getDepth(); row++) {
+            for(int col = 0; col < jungle.getWidth(); col++) {
+                Object animal = jungle.getObjectAt(row, col);
                 if(animal != null) {
                     incrementCount(animal.getClass());
                 }

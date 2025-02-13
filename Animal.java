@@ -18,14 +18,14 @@ public abstract class Animal extends LivingBeing
     private static final Random rand = Randomizer.getRandom();
     
     /**
-     * Create a new animal at location in field.
+     * Create a new animal at location in jungle.
      * 
-     * @param field The field currently occupied.
-     * @param location The location within the field.
+     * @param jungle The jungle currently occupied.
+     * @param location The location within the jungle.
      */
-    public Animal(Field field, Location location)
+    public Animal(Jungle jungle, Location location)
     {
-        super(field,location);
+        super(jungle,location);
         gender= rand.nextBoolean() ? "MALE": "FEMALE";
     }
     /**
@@ -55,19 +55,19 @@ public abstract class Animal extends LivingBeing
     protected Location findFood(Animal predator)
 
     {
-        Field field = getField();
-        List<Location> adjacent = field.adjacentLocations(getLocation());
+        Jungle jungle = getJungle();
+        List<Location> adjacent = jungle.adjacentLocations(getLocation());
         Iterator<Location> it = adjacent.iterator();
         while(it.hasNext()) {           //iterates over all free nearby locations
             Location where = it.next();
-            Object livingBeing = field.getObjectAt(where); // gets Object at this location
+            Object livingBeing = jungle.getObjectAt(where); // gets Object at this location
             if(PredatorPrey.canEat(predator.getClass(),livingBeing)){                    //checks if animal instance can eat this object      
                 count++;
                 LivingBeing creature= (LivingBeing) livingBeing;
                 creature.setDead();
                 predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
                 if (predator instanceof Jaguar || predator instanceof HarpyEagle){
-                    if(field.getWeather() == Weather.FOGGY) {
+                    if(jungle.getWeather() == Weather.FOGGY) {
                         System.out.println("too foggy to see to eat");
                     }
                     else {
@@ -92,9 +92,9 @@ public abstract class Animal extends LivingBeing
      * @ param location - where the animal currently is, animalToMate - the actual animal
      */
     protected boolean findMate(Location location,Animal animalToMate){
-        List<Location> nearby=getField().adjacentLocations(location);
+        List<Location> nearby=getJungle().adjacentLocations(location);
         for(Location loc: nearby ){
-            Object object = getField().getObjectAt(loc);
+            Object object = getJungle().getObjectAt(loc);
             if(object !=null){              //check to see if living being
                 if(animalToMate.getClass()==object.getClass()){             //check to see if same species
                     Animal animalObject=(Animal) object;
@@ -112,7 +112,7 @@ public abstract class Animal extends LivingBeing
 
     /**
      * Indicate that the animal is no longer alive.
-     * It is removed from the field.
+     * It is removed from the jungle.
      */
     protected void setDead()
     {
@@ -130,7 +130,7 @@ public abstract class Animal extends LivingBeing
     }
     
     /**
-     * Place the animal at the new location in the given field.
+     * Place the animal at the new location in the given jungle.
      * @param newLocation The animal's new location.
      */
     protected void setLocation(Location newLocation)
@@ -139,11 +139,11 @@ public abstract class Animal extends LivingBeing
     }
     
     /**
-     * Return the animal's field.
-     * @return The animal's field.
+     * Return the animal's jungle.
+     * @return The animal's jungle.
      */
-    protected Field getField()
+    protected Jungle getJungle()
     {
-        return super.getField();
+        return super.getJungle();
     }
 }

@@ -24,9 +24,9 @@ public class Plant extends LivingBeing
     /**
      * Constructor for objects of class Plant
      */
-    public Plant(boolean randomAge,Field field, Location location)
+    public Plant(boolean randomAge,Jungle jungle, Location location)
     {
-       super(field, location);
+       super(jungle, location);
        age = 0;
        if(randomAge) {
             age = rand.nextInt(MAX_AGE);
@@ -51,7 +51,7 @@ public class Plant extends LivingBeing
     }
     
     public void act(List<LivingBeing> newPlants,int hour){
-        Weather currentWeather = super.getField().getWeather();
+        Weather currentWeather = super.getJungle().getWeather();
         if((currentWeather == Weather.RAINY || currentWeather == Weather.SUNNY) && isEatingTime(hour)) {
             incrementAge();
         }

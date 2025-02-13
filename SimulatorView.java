@@ -27,12 +27,12 @@ public class SimulatorView extends JFrame
     private final String TIME_PREFIX = "Time: ";
     private final String WEATHER_PREFIX = "Weather";
     private JLabel stepLabel, population, timeLabel,weatherLabel;
-    private FieldView fieldView;
+    private JungleView jungleView;
     
     // A map for storing colors for participants in the simulation
     private Map<Class, Color> colors;
     // A statistics object computing and storing simulation information
-    private FieldStats stats;
+    private JungleStats stats;
 
     /**
      * Create a view of the given width and height.
@@ -41,7 +41,7 @@ public class SimulatorView extends JFrame
      */
     public SimulatorView(int height, int width)
     {
-        stats = new FieldStats();
+        stats = new JungleStats();
         colors = new LinkedHashMap<>();
 
         setTitle("Jungle Simulation");
@@ -53,11 +53,11 @@ public class SimulatorView extends JFrame
         
         setLocation(100, 50);
         
-        fieldView = new FieldView(height, width);
+        jungleView = new JungleView(height, width);
 
         Container contents = getContentPane();
         contents.add(stepLabel, BorderLayout.NORTH); // can be deleted
-        contents.add(fieldView, BorderLayout.CENTER);
+        contents.add(jungleView, BorderLayout.CENTER);
         contents.add(population, BorderLayout.SOUTH);
         contents.add(timeLabel, BorderLayout.NORTH); // replace NORTH with SOUTH to see "step" sync with the time
         pack();
@@ -94,11 +94,11 @@ public class SimulatorView extends JFrame
     }
 
     /**
-     * Show the current status of the field.
+     * Show the current status of the jungle.
      * @param step Which iteration step it is.
-     * @param field The field whose status is to be displayed.
+     * @param jungle The jungle whose status is to be displayed.
      */
-    public void showStatus(int step, Field field)
+    public void showStatus(int step, Jungle jungle)
     {
         if(!isVisible()) {
             setVisible(true);
@@ -110,24 +110,24 @@ public class SimulatorView extends JFrame
         timeLabel.setText(time);
         stats.reset();
         
-        fieldView.preparePaint();
+        jungleView.preparePaint();
 
-        for(int row = 0; row < field.getDepth(); row++) {
-            for(int col = 0; col < field.getWidth(); col++) {
-                Object animal = field.getObjectAt(row, col);
+        for(int row = 0; row < jungle.getDepth(); row++) {
+            for(int col = 0; col < jungle.getWidth(); col++) {
+                Object animal = jungle.getObjectAt(row, col);
                 if(animal != null) {
                     stats.incrementCount(animal.getClass());
-                    fieldView.drawMark(col, row, getColor(animal.getClass()));
+                    jungleView.drawMark(col, row, getColor(animal.getClass()));
                 }
                 else {
-                    fieldView.drawMark(col, row, EMPTY_COLOR);
+                    jungleView.drawMark(col, row, EMPTY_COLOR);
                 }
             }
         }
         stats.countFinished();
 
-        population.setText(POPULATION_PREFIX + stats.getPopulationDetails(field));
-        fieldView.repaint();
+        population.setText(POPULATION_PREFIX + stats.getPopulationDetails(jungle));
+        jungleView.repaint();
     }
     
    
@@ -136,20 +136,20 @@ public class SimulatorView extends JFrame
      * Determine whether the simulation should continue to run.
      * @return true If there is more than one species alive.
      */
-    public boolean isViable(Field field)
+    public boolean isViable(Jungle jungle)
     {
-        return stats.isViable(field);
+        return stats.isViable(jungle);
     }
     
     /**
-     * Provide a graphical view of a rectangular field. This is 
+     * Provide a graphical view of a rectangular jungle. This is 
      * a nested class (a class defined inside a class) which
      * defines a custom component for the user interface. This
-     * component displays the field.
+     * component displays the jungle.
      * This is rather advanced GUI stuff - you can ignore this 
      * for your project if you like.
      */
-    private class FieldView extends JPanel
+    private class JungleView extends JPanel
     {
         private final int GRID_VIEW_SCALING_FACTOR = 6;
 
@@ -157,12 +157,12 @@ public class SimulatorView extends JFrame
         private int xScale, yScale;
         Dimension size;
         private Graphics g;
-        private Image fieldImage;
+        private Image jungleImage;
 
         /**
-         * Create a new FieldView component.
+         * Create a new JungleView component.
          */
-        public FieldView(int height, int width)
+        public JungleView(int height, int width)
         {
             gridHeight = height;
             gridWidth = width;
@@ -186,8 +186,8 @@ public class SimulatorView extends JFrame
         {
             if(! size.equals(getSize())) {  // if the size has changed...
                 size = getSize();
-                fieldImage = fieldView.createImage(size.width, size.height);
-                g = fieldImage.getGraphics();
+                jungleImage = jungleView.createImage(size.width, size.height);
+                g = jungleImage.getGraphics();
 
                 xScale = size.width / gridWidth;
                 if(xScale < 1) {
@@ -201,7 +201,7 @@ public class SimulatorView extends JFrame
         }
         
         /**
-         * Paint on grid location on this field in a given color.
+         * Paint on grid location on this jungle in a given color.
          */
         public void drawMark(int x, int y, Color color)
         {
@@ -210,19 +210,19 @@ public class SimulatorView extends JFrame
         }
 
         /**
-         * The field view component needs to be redisplayed. Copy the
+         * The jungle view component needs to be redisplayed. Copy the
          * internal image to screen.
          */
         public void paintComponent(Graphics g)
         {
-            if(fieldImage != null) {
+            if(jungleImage != null) {
                 Dimension currentSize = getSize();
                 if(size.equals(currentSize)) {
-                    g.drawImage(fieldImage, 0, 0, null);
+                    g.drawImage(jungleImage, 0, 0, null);
                 }
                 else {
                     // Rescale the previous image.
-                    g.drawImage(fieldImage, 0, 0, currentSize.width, currentSize.height, null);
+                    g.drawImage(jungleImage, 0, 0, currentSize.width, currentSize.height, null);
                 }
             }
         }

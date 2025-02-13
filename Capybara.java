@@ -28,7 +28,7 @@ public class Capybara extends Animal
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
-    // Individual characteristics (instance fields).
+    // Individual characteristics (instance jungles).
     
     // The capybara's age.
     private int age;
@@ -39,12 +39,12 @@ public class Capybara extends Animal
      * zero (a new born) or with a random age.
      * 
      * @param randomAge If true, the capybara will have a random age.
-     * @param field The field currently occupied.
-     * @param location The location within the field.
+     * @param jungle The jungle currently occupied.
+     * @param location The location within the jungle.
      */
-    public Capybara(boolean randomAge, Field field, Location location)
+    public Capybara(boolean randomAge, Jungle jungle, Location location)
     {
-        super(field, location);
+        super(jungle, location);
        if(randomAge) {
             age = rand.nextInt(MAX_AGE);
         }
@@ -91,7 +91,7 @@ public class Capybara extends Animal
                 }
                 disperseSeeds(newCapybarasAndPlants);
             }
-            newLocation = getField().freeAdjacentLocation(getLocation());
+            newLocation = getJungle().freeAdjacentLocation(getLocation());
             if(newLocation!=null){              //still move to a new location irrespective of whether food was found 
                 setLocation(newLocation);
             }else{
@@ -110,13 +110,13 @@ public class Capybara extends Animal
     }
     
     private void disperseSeeds(List<LivingBeing> newPlants){
-        Field field = getField();
-        List<Location> free = field.getFreeAdjacentLocations(getLocation());
+        Jungle jungle = getJungle();
+        List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
         int newSeeds=Plant.getNumberOfSeeds();
         if(rand.nextDouble()<=SEED_DISPERSION_PROBABILITY){ // if animal will disperse seed or not
             for (int s=0; s<newSeeds && free.size()>0;s++){
                 Location loc= free.remove(0);
-                Plant plant= new Plant(false,field,loc);
+                Plant plant= new Plant(false,jungle,loc);
                 //System.out.println("new plant added");
                 newPlants.add(plant);
             }
@@ -161,12 +161,12 @@ public class Capybara extends Animal
     {
         // New capybaras are born into adjacent locations.
         // Get a list of adjacent free locations.
-        Field field = getField();
-        List<Location> free = field.getFreeAdjacentLocations(getLocation());
+        Jungle jungle = getJungle();
+        List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            Capybara young = new Capybara(false, field, loc);
+            Capybara young = new Capybara(false, jungle, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newCapybaras.add(young);
         }

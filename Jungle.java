@@ -6,45 +6,45 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * Represent a rectangular grid of field positions.
+ * Represent a rectangular grid of jungle positions.
  * Each position is able to store a single animal.
  * 
  * @author David J. Barnes and Michael Kölling
  * @version 2016.02.29
  */
-public class Field
+public class Jungle
 {
     // A random number generator for providing random locations.
     private static final Random rand = Randomizer.getRandom();
     
-    // The depth and width of the field.
+    // The depth and width of the jungle.
     private int depth, width;
     // Storage for the animals.
-    private Object[][] field;
+    private Object[][] jungle;
     // to keep track of weather.
     private Weather weather;
 
     /**
-     * Represent a field of the given dimensions.
-     * @param depth The depth of the field.
-     * @param width The width of the field.
+     * Represent a jungle of the given dimensions.
+     * @param depth The depth of the jungle.
+     * @param width The width of the jungle.
      */
-    public Field(int depth, int width)
+    public Jungle(int depth, int width)
     {
         this.depth = depth;
         this.width = width;
-        field = new Object[depth][width];
+        jungle = new Object[depth][width];
         weather=Weather.SUNNY;  // initialise weather to sunny.
     }
     
     /**
-     * Empty the field.
+     * Empty the jungle.
      */
     public void clear()
     {
         for(int row = 0; row < depth; row++) {
             for(int col = 0; col < width; col++) {
-                field[row][col] = null;
+                jungle[row][col] = null;
             }
         }
     }
@@ -77,7 +77,7 @@ public class Field
      */
     public void clear(Location location)
     {
-        field[location.getRow()][location.getCol()] = null;
+        jungle[location.getRow()][location.getCol()] = null;
     }
     
     /**
@@ -102,12 +102,12 @@ public class Field
      */
     public void place(Object animal, Location location)
     {
-        field[location.getRow()][location.getCol()] = animal;
+        jungle[location.getRow()][location.getCol()] = animal;
     }
     
     /**
      * Return the animal at the given location, if any.
-     * @param location Where in the field.
+     * @param location Where in the jungle.
      * @return The animal at the given location, or null if there is none.
      */
     public Object getObjectAt(Location location)
@@ -123,14 +123,14 @@ public class Field
      */
     public Object getObjectAt(int row, int col)
     {
-        return field[row][col];
+        return jungle[row][col];
     }
     
     /**
      * Generate a random location that is adjacent to the
      * given location, or is the same location.
      * The returned location will be within the valid bounds
-     * of the field.
+     * of the jungle.
      * @param location The location from which to generate an adjacency.
      * @return A valid location within the grid area.
      */
@@ -161,7 +161,7 @@ public class Field
      * Try to find a free location that is adjacent to the
      * given location. If there is none, return null.
      * The returned location will be within the valid bounds
-     * of the field.
+     * of the jungle.
      * @param location The location from which to generate an adjacency.
      * @return A valid location within the grid area.
      */
@@ -213,8 +213,8 @@ public class Field
     }
 
     /**
-     * Return the depth of the field.
-     * @return The depth of the field.
+     * Return the depth of the jungle.
+     * @return The depth of the jungle.
      */
     public int getDepth()
     {
@@ -222,8 +222,8 @@ public class Field
     }
     
     /**
-     * Return the width of the field.
-     * @return The width of the field.
+     * Return the width of the jungle.
+     * @return The width of the jungle.
      */
     public int getWidth()
     {

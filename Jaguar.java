@@ -29,7 +29,7 @@ public class Jaguar extends Animal
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
-    // Individual characteristics (instance fields).
+    // Individual characteristics (instance jungles).
     // The jaguar's age.
     private int age;
     // The jaguar's food level, which is increased by eating rabbits.
@@ -40,12 +40,12 @@ public class Jaguar extends Animal
      * and not hungry) or with a random age and food level.
      * 
      * @param randomAge If true, the jaguar will have random age and hunger level.
-     * @param field The field currently occupied.
-     * @param location The location within the field.
+     * @param jungle The jungle currently occupied.
+     * @param location The location within the jungle.
      */
-    public Jaguar(boolean randomAge, Field field, Location location)
+    public Jaguar(boolean randomAge, Jungle jungle, Location location)
     {
-        super(field, location);
+        super(jungle, location);
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
             foodLevel = rand.nextInt(PredatorPrey.getFoodValue(Capybara.class));
@@ -68,7 +68,7 @@ public class Jaguar extends Animal
      * This is what the jaguar does most of the time: it hunts for
      * rabbits. In the process, it might breed, die of hunger,
      * or die of old age.
-     * @param field The field currently occupied.
+     * @param jungle The jungle currently occupied.
      * @param newJaguares A list to return newly born jaguares.
      */
     public void act(List<LivingBeing> newJaguars,int hour)
@@ -91,7 +91,7 @@ public class Jaguar extends Animal
                 }
                 
             }
-            newLocation = getField().freeAdjacentLocation(getLocation());       // move to a new location irrespective of whether food was found
+            newLocation = getJungle().freeAdjacentLocation(getLocation());       // move to a new location irrespective of whether food was found
             if(newLocation!=null){
                 setLocation(newLocation);
             }else{
@@ -105,7 +105,7 @@ public class Jaguar extends Animal
                 if (newLocation!=null){
                     setLocation(newLocation);
                 }else{
-                    newLocation = getField().freeAdjacentLocation(getLocation());       // No food found - try to move to a free location.
+                    newLocation = getJungle().freeAdjacentLocation(getLocation());       // No food found - try to move to a free location.
                 }
                 
                 // See if it was possible to move.
@@ -163,12 +163,12 @@ public class Jaguar extends Animal
     {
         // New jaguares are born into adjacent locations.
         // Get a list of adjacent free locations.
-        Field field = getField();
-        List<Location> free = field.getFreeAdjacentLocations(getLocation());
+        Jungle jungle = getJungle();
+        List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            Jaguar young = new Jaguar(false, field, loc);
+            Jaguar young = new Jaguar(false, jungle, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newJaguars.add(young);
         }

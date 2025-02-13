@@ -28,7 +28,7 @@ public class Sloth extends Animal
     // likelihood of dispersing seed
     private static double SEED_DISPERSION_PROBABILITY=0.4;
     
-    // Individual characteristics (instance fields).
+    // Individual characteristics (instance jungles).
     
     // The sloth's age.
     private int age;
@@ -39,12 +39,12 @@ public class Sloth extends Animal
      * zero (a new born) or with a random age.
      * 
      * @param randomAge If true, the sloth will have a random age.
-     * @param field The field currently occupied.
-     * @param location The location within the field.
+     * @param jungle The jungle currently occupied.
+     * @param location The location within the jungle.
      */
-    public Sloth(boolean randomAge, Field field, Location location)
+    public Sloth(boolean randomAge, Jungle jungle, Location location)
     {
-        super(field, location);
+        super(jungle, location);
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
         }
@@ -54,7 +54,7 @@ public class Sloth extends Animal
         foodLevel = PredatorPrey.getFoodValue(Plant.class);
     }
     /**
-     * returns the likelihood of this animal spawning when field is first created
+     * returns the likelihood of this animal spawning when jungle is first created
      */
     public static double getCreationProbability(){
         return CREATION_PROBABILITY;
@@ -113,7 +113,7 @@ public class Sloth extends Animal
                     disperseSeeds(newSlothsAndPlants);      //disperse seeds
             }
             
-            newLocation = getField().freeAdjacentLocation(getLocation());
+            newLocation = getJungle().freeAdjacentLocation(getLocation());
             
             if(newLocation!=null){          //still move to a new location irrespective of whether food was found 
                 setLocation(newLocation);
@@ -137,18 +137,18 @@ public class Sloth extends Animal
         return (hour>=00 && hour<=19);
     }
     /**
-     * this creates new plants to be added to field
+     * this creates new plants to be added to jungle
      * uses similar concept as breeding for animals
      * @param newSlothsAndPlants will contain new living Beings
      */
     private void disperseSeeds(List<LivingBeing> newSlothsAndPlants){
-        Field field = getField();
-        List<Location> free = field.getFreeAdjacentLocations(getLocation());
+        Jungle jungle = getJungle();
+        List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
         int newSeeds=Plant.getNumberOfSeeds();
         if(rand.nextDouble()<=SEED_DISPERSION_PROBABILITY){ // if animal will disperse seed or not
             for (int s=0; s<newSeeds && free.size()>0;s++){
                 Location loc= free.remove(0);
-                Plant plant= new Plant(false,field,loc);
+                Plant plant= new Plant(false,jungle,loc);
                 //System.out.println("new plant added");
                 newSlothsAndPlants.add(plant);
             }
@@ -177,12 +177,12 @@ public class Sloth extends Animal
     {
         // New sloths are born into adjacent locations.
         // Get a list of adjacent free locations.
-        Field field = getField();
-        List<Location> free = field.getFreeAdjacentLocations(getLocation());
+        Jungle jungle = getJungle();
+        List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            Sloth young = new Sloth(false, field, loc);
+            Sloth young = new Sloth(false, jungle, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newsloths.add(young);
         }

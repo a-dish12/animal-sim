@@ -28,7 +28,7 @@ public class HarpyEagle extends Animal
     
      private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Sloth.class);
     
-    // Individual characteristics (instance fields).
+    // Individual characteristics (instance jungles).
     // The Harpy Eagle's age.
     private int age;
     // The Harpy Eagle's food level, which is increased by eating rabbits.
@@ -39,12 +39,12 @@ public class HarpyEagle extends Animal
      * and not hungry) or with a random age and food level.
      * 
      * @param randomAge If true, the Harpy Eagle will have random age and hunger level.
-     * @param field The field currently occupied.
-     * @param location The location within the field.
+     * @param jungle The jungle currently occupied.
+     * @param location The location within the jungle.
      */
-    public HarpyEagle(boolean randomAge, Field field, Location location)
+    public HarpyEagle(boolean randomAge, Jungle jungle, Location location)
     {
-        super(field, location);
+        super(jungle, location);
         if(randomAge) {
             age = rand.nextInt(MAX_AGE);
             foodLevel = rand.nextInt(PredatorPrey.getFoodValue(Sloth.class));
@@ -71,7 +71,7 @@ public class HarpyEagle extends Animal
      * rabbits. In the process, it might breed, die of hunger,
      * or die of old age.
      * Harpy eagles either hunt(only time they move) or rest
-     * @param field The field currently occupied.
+     * @param jungle The jungle currently occupied.
      * @param newHarpy Eagles A list to return newly born Harpy Eagles.
      */
     public void act(List<LivingBeing> newHarpyEagles,int hour)
@@ -92,7 +92,7 @@ public class HarpyEagle extends Animal
                 if (newLocation!=null){
                     setLocation(newLocation);
                 }else{
-                    newLocation = getField().freeAdjacentLocation(getLocation());       // No food found - try to move to a free location.
+                    newLocation = getJungle().freeAdjacentLocation(getLocation());       // No food found - try to move to a free location.
                 }
                 
                 // See if it was possible to move.
@@ -155,12 +155,12 @@ public class HarpyEagle extends Animal
     {
         // New Harpy Eaglees are born into adjacent locations.
         // Get a list of adjacent free locations.
-        Field field = getField();
-        List<Location> free = field.getFreeAdjacentLocations(getLocation());
+        Jungle jungle = getJungle();
+        List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
         int births = breed();
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
-            HarpyEagle young = new HarpyEagle(false, field, loc);
+            HarpyEagle young = new HarpyEagle(false, jungle, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newHarpyEagles.add(young);
         }

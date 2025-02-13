@@ -9,20 +9,20 @@ import java.util.List;
 public abstract class LivingBeing
 {
     private boolean alive;
-    // The living being's field.
-    private Field field;
-    // The living being's position in the field.
+    // The living being's jungle.
+    private Jungle jungle;
+    // The living being's position in the jungle.
     private Location location;
 
     /**
      * Constructor for objects of class LivingBeing
      */
-    public LivingBeing(Field field,Location location)
+    public LivingBeing(Jungle jungle,Location location)
     {
-        if(field==null){
-            System.out.println("field is null,not good for "+ this.getClass().getSimpleName());
+        if(jungle==null){
+            System.out.println("jungle is null,not good for "+ this.getClass().getSimpleName());
         }
-        this.field=field;
+        this.jungle=jungle;
         setLocation(location);
         alive=true;
     }
@@ -35,15 +35,15 @@ public abstract class LivingBeing
     
      /**
      * Indicate that the living being is no longer alive.
-     * It is removed from the field.
+     * It is removed from the jungle.
      */
     protected void setDead()
     {
         alive = false;
         if(location != null) {
-            field.clear(location);
+            jungle.clear(location);
             location = null;
-            field = null;
+            jungle = null;
         }
     }
 
@@ -57,25 +57,25 @@ public abstract class LivingBeing
     }
     
     /**
-     * Place the living being at the new location in the given field.
+     * Place the living being at the new location in the given jungle.
      * @param newLocation The living being's new location.
      */
     protected void setLocation(Location newLocation)
     {
         if(location != null) {
-            field.clear(location);
+            jungle.clear(location);
         }
         location = newLocation;
-        field.place(this, newLocation);
+        jungle.place(this, newLocation);
     }
     
     /**
-     * Return the living being's field.
-     * @return The living being's field.
+     * Return the living being's jungle.
+     * @return The living being's jungle.
      */
-    protected Field getField()
+    protected Jungle getJungle()
     {
-        return field;
+        return jungle;
     }
     /**
      * Check whether the animal is alive or not.

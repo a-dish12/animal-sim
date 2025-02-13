@@ -6,11 +6,11 @@ import java.awt.Color;
 import java.lang.reflect.Constructor;
 
 /**
- * A simple predator-prey simulator, based on a rectangular field
+ * A predator-prey simulator, based on a grid-based jungle
  * containing preys and predators.
  * 
- * @author David J. Barnes and Michael Kölling
- * @version 2016.02.29 (2)
+ * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class Simulator
 {
@@ -19,21 +19,17 @@ public class Simulator
     private static final int DEFAULT_WIDTH = 150;
     // The default depth of the grid.
     private static final int DEFAULT_DEPTH = 150;
-    
-
-    // List of animals in the field.
-    //private List<Animal> animals;
-    //List of all living brings in the field.
+    // List of all living beings in the jungle.
     private List<LivingBeing> livingBeings;
-    // The current state of the field.
-    private Field field;
+    // The current state of the jungle.
+    private Jungle jungle;
     // The current step of the simulation.
     private int step;
     // A graphical view of the simulation.
     private SimulatorView view;
     
     /**
-     * Construct a simulation field with default size.
+     * Construct a simulation jungle with default size.
      */
     public Simulator()
     {
@@ -41,9 +37,9 @@ public class Simulator
     }
     
     /**
-     * Create a simulation field with the given size.
-     * @param depth Depth of the field. Must be greater than zero.
-     * @param width Width of the field. Must be greater than zero.
+     * Create a simulation jungle with the given size.
+     * @param depth Depth of the jungle. Must be greater than zero.
+     * @param width Width of the jungle. Must be greater than zero.
      */
     public Simulator(int depth, int width)
     {
@@ -59,9 +55,9 @@ public class Simulator
         //animal to living being
         livingBeings=new ArrayList<>();
         
-        field = new Field(depth, width);
+        jungle = new Jungle(depth, width);
     
-        // Create a view of the state of each location in the field.
+        // Create a view of the state of each location in the jungle and assign colours to each species
         view = new SimulatorView(depth, width);
         view.setColor(Sloth.class, Color.orange);
         view.setColor(HarpyEagle.class, Color.blue);
@@ -90,7 +86,7 @@ public class Simulator
      */
     public void simulate(int numSteps)
     {
-        for(int step = 1; step <= numSteps && view.isViable(field); step++) {
+        for(int step = 1; step <= numSteps && view.isViable(jungle); step++) {
             simulateOneStep();
             delay(100);   // uncomment this to run more slowly
         }
@@ -98,22 +94,18 @@ public class Simulator
     
     /**
      * Run the simulation from its current state for a single step.
-     * Iterate over the whole field updating the state of each
+     * Iterate over the whole jungle updating the state of each
      * prey and predator
      */
     public void simulateOneStep()
     {
         step++;
-        int hour=view.getHour();
-        field.changeWeather();
-        System.out.println(field.getWeather().name());
-        // Provide space for newborn animals. 
-        //List<Animal> newAnimals = new ArrayList<>();  
-        // animal to living Being
+        int hour = view.getHour();
+        jungle.changeWeather();
+        //System.out.println(jungle.getWeather().name());
+        
+        // List to store all living beings on the jungle
         List<LivingBeing> newLivingBeings= new ArrayList<>();
-        
-        //animal to living being
-        
         for(Iterator<LivingBeing> it = livingBeings.iterator(); it.hasNext(); ) {
             LivingBeing livingBeing = it.next();
             if(!livingBeing.isAlive()) {
@@ -125,18 +117,8 @@ public class Simulator
                 it.remove();
             }
         }
-        
-        
-               
-        // Add the newly born preys and predators to the main lists.
-        //animals.addAll(newAnimals);
-        
-        //animal to living being
-        
         livingBeings.addAll(newLivingBeings);
-        
-
-        view.showStatus(step, field);
+        view.showStatus(step, jungle);
     }
         
     /**
@@ -149,26 +131,26 @@ public class Simulator
         populate();
         
         // Show the starting state in the view.
-        view.showStatus(step, field);
+        view.showStatus(step, jungle);
     }
     
     /**
-     * Randomly populate the field with preys and predators.
+     * Randomly populate the jungle with preys and predators.
      */
     private void populate()
     {
         Random rand = Randomizer.getRandom();
-        field.clear();
-        for(int row = 0; row < field.getDepth(); row++) {
-            for(int col = 0; col < field.getWidth(); col++) {
+        jungle.clear();
+        for(int row = 0; row < jungle.getDepth(); row++) {
+            for(int col = 0; col < jungle.getWidth(); col++) {
                 for(Class<? extends LivingBeing> livingBeingClass: LivingBeingRegistry.getLivingBeingClass()){
                     try{
                         double probability = (double) livingBeingClass.getMethod("getCreationProbability").invoke(null);
                         if (rand.nextDouble()<= probability){
-                            //System.out.println("animal added to field");
+                            //System.out.println("animal added to jungle");
                             Location location = new Location(row,col);
-                            Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Field.class,Location.class);
-                            LivingBeing livingBeing = constructor.newInstance(true,field,location);
+                            Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class);
+                            LivingBeing livingBeing = constructor.newInstance(true,jungle,location);
                             livingBeings.add(livingBeing);
                             break;
                         }
