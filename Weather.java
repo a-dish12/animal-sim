@@ -1,12 +1,11 @@
 import java.util.Set;
 import java.util.EnumSet;
 /**
- * stores the different kind of weathers and the likelihood of each happening
- * weather will not change until some constant number of steps 
- * (chance of the same weather being chosen again)
+ * Stores the different kind of weathers and the likelihood of each happening,
+ * the weather will not change until some constant number of steps.
  *
- * @author (your name here)
- * @version (version number or date here)
+ * @author Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public enum Weather
 {

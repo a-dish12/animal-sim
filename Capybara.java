@@ -3,14 +3,16 @@ import java.util.Random;
 
 /**
  * A simple model of a capybara.
- * Capybaras age, move, breed, and die.
+ * Capybaras age, move, breed, eat and die.
  * 
- * @author David J. Barnes and Michael Kölling
- * @version 2016.02.29 (2)
+ * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class Capybara extends Animal
 {
     // Characteristics shared by all capybaras (class variables).
+    
+    // The probability of creating a capybara in a cell on the grid when populating.
     private static final double CREATION_PROBABILITY = 0.08;
     // The age at which a capybara can start to breed.
     private static final int BREEDING_AGE = 15;
@@ -20,18 +22,19 @@ public class Capybara extends Animal
     private static final double BREEDING_PROBABILITY = 0.6;
     // The maximum number of births.
     private static final int MAX_LITTER_SIZE = 7;
-    //max foodValue of animal
+    // The maximum food value a capybara can attain from eating.
     private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Plant.class);
-    // likelihood of dispersing seed
+    // The probability of spreading plant seeds
     private static double SEED_DISPERSION_PROBABILITY=0.4;
     
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
-    // Individual characteristics (instance jungles).
+    // Individual characteristics (instance fields).
     
     // The capybara's age.
     private int age;
+    // The capybara's food level.
     private int foodLevel;
 
     /**
@@ -45,22 +48,26 @@ public class Capybara extends Animal
     public Capybara(boolean randomAge, Jungle jungle, Location location)
     {
         super(jungle, location);
-       if(randomAge) {
+        if(randomAge) {
             age = rand.nextInt(MAX_AGE);
         }
         else {
             age = 0;
         }
-       foodLevel = PredatorPrey.getFoodValue(Plant.class);
+        foodLevel = PredatorPrey.getFoodValue(Plant.class);
     }
     
+    /**
+     * Retrieve creation probability (chance of initially populising a square)
+     * @return Probability of creation
+     */
     public static double getCreationProbability(){
         return CREATION_PROBABILITY;
     }
    
     /**
-     * changes the food level of the animal
-     * @param the value received after consuming given prey
+     * Changes the food level of the animal
+     * @param foodValue The value received after consuming given prey
      */
     public void setFoodLevel(int foodValue){
         foodLevel=foodValue;
@@ -69,55 +76,71 @@ public class Capybara extends Animal
     /**
      * This is what the capybara does most of the time - it runs 
      * around. Sometimes it will breed or die of old age.
-     * the capybara will constantly move but eat during certain times only
-     * @param newCapybaras A list to return newly born capybaras.
+     * The capybara will eat during certain times only and can
+     * disperse plant seeds
+     * @param newCapybarasAndPlants A list to add newly born capybaras and plants
+     * @param hour The current hour in the simulation (for time-based behaviours)
      */
     public void act(List<LivingBeing> newCapybarasAndPlants,int hour)
     {
         incrementAge();
         incrementHunger();
         
-        if(isAlive()){
-             if(findMate(getLocation(),this)){      // try to mate 
+        // Check if animal is alive after having made them increase in age and hunger
+        if(isAlive()) {
+            // If current capybara object finds a mate in an adjacent cell, gives birth
+            if(findMate(getLocation(), this)) { 
                 giveBirth(newCapybarasAndPlants);
-            }  
-            Location newLocation=null;
-            if (isEatingTime(hour) && isHungry()){
-                
-                //System.out.println("food level is : "+foodLevel);
-                newLocation = findFood(this);  // Move towards a source of food if found.
-                if (newLocation!=null){
+            }
+            Location newLocation = null; // To carry out checks below to find new location
+            if(isEatingTime(hour) && isHungry()) {
+                newLocation = findFood(this);
+                if(newLocation != null) {
                     setLocation(newLocation);
                 }
                 disperseSeeds(newCapybarasAndPlants);
             }
+            // Irrespective of eating, capybara will move. If no free location, death due to overcrowding
             newLocation = getJungle().freeAdjacentLocation(getLocation());
-            if(newLocation!=null){              //still move to a new location irrespective of whether food was found 
+            if(newLocation != null) {
                 setLocation(newLocation);
-            }else{
-                setDead();  //overcrowding
-                //System.out.println("died overcrowded");
+            }
+            else {
+                setDead();
             }
         }
     }
     
+    /**
+     * Retrieve whether the capybara object is hungry
+     * @return true If current food level is 35% or less than the maximum food level of the capybara
+     *         false Otherwise
+     */
     private boolean isHungry(){
-        return getFoodLevel()<=(0.35)* MAX_FOOD_LEVEL;
+        return getFoodLevel() <= (0.35)* MAX_FOOD_LEVEL;
     }
     
+    /**
+     * Retrieve whether it is the eating time of the capybara
+     * @return true If condition in method body (with regards to time) is true
+     *         false Otherwise
+     */
     private boolean isEatingTime(int hour){
         return true;
     }
     
+    /**
+     * Disperse seeds of a plant after an animal searches for food
+     * @param newPlants A list to add new plants
+     */
     private void disperseSeeds(List<LivingBeing> newPlants){
         Jungle jungle = getJungle();
         List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
-        int newSeeds=Plant.getNumberOfSeeds();
-        if(rand.nextDouble()<=SEED_DISPERSION_PROBABILITY){ // if animal will disperse seed or not
+        int newSeeds = Plant.getNumberOfSeeds();
+        if(rand.nextDouble() <= SEED_DISPERSION_PROBABILITY) { // if animal will disperse seed or not
             for (int s=0; s<newSeeds && free.size()>0;s++){
-                Location loc= free.remove(0);
-                Plant plant= new Plant(false,jungle,loc);
-                //System.out.println("new plant added");
+                Location loc = free.remove(0);
+                Plant plant = new Plant(false, jungle, loc);
                 newPlants.add(plant);
             }
         }
@@ -135,6 +158,10 @@ public class Capybara extends Animal
         }
     }
     
+    /**
+     * Retrieve the food level of the current capybara object
+     * @return The food level of the capybara
+     */
     private int getFoodLevel(){
         return foodLevel;
     }
@@ -188,12 +215,11 @@ public class Capybara extends Animal
         }
         return births;
     }
-    
-    
 
     /**
      * A capybara can breed if it has reached the breeding age.
-     * @return true if the capybara can breed, false otherwise.
+     * @return true If the capybara can breed
+     *         false Otherwise
      */
     private boolean canBreed()
     {

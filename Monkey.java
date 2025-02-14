@@ -3,10 +3,10 @@ import java.util.Random;
 
 /**
  * A simple model of a monkey.
- * monkeys age, move, breed, and die.
+ * Monkeys age, move, breed, eat and die.
  * 
- * @author David J. Barnes and Michael Kölling
- * @version 2016.02.29 (2)
+ * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class Monkey extends Animal
 {

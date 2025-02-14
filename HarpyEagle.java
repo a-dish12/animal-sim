@@ -4,34 +4,34 @@ import java.util.Random;
 
 /**
  * A simple model of a Harpy Eagle.
- * Harpy Eagles age, move, eat rabbits, and die.
+ * Harpy eagles age, move, eat, and die.
  * 
- * @author David J. Barnes and Michael Kölling
- * @version 2016.02.29 (2)
+ * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class HarpyEagle extends Animal
 {
-    // Characteristics shared by all Harpy Eaglees (class variables).
+    // Characteristics shared by all harpy eagles (class variables).
+    
+    // The probability of creating a harpy eagle in a cell on the grid when populating.
     private static final double CREATION_PROBABILITY = 0.05;
-    // The age at which a Harpy Eagle can start to breed.
+    // The age at which a harpy eagle can start to breed.
     private static final int BREEDING_AGE =13;
-    // The age to which a Harpy Eagle can live.
+    // The age to which a harpy eagle can live.
     private static final int MAX_AGE = 27;
-    // The likelihood of a Harpy Eagle breeding.
+    // The likelihood of a harpy eagle breeding.
     private static final double BREEDING_PROBABILITY = 0.3;
     // The maximum number of births.
     private static final int MAX_LITTER_SIZE = 2;
-    // The food value of a single rabbit. In effect, this is the
-    // number of steps a Harpy Eagle can go before it has to eat again.
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
+    // The maximum food value a harpy eagle can attain from eating.
+    private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Sloth.class);
     
-     private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Sloth.class);
-    
-    // Individual characteristics (instance jungles).
-    // The Harpy Eagle's age.
+    // Individual characteristics (instance fields).
+    // The harpy eagle's age.
     private int age;
-    // The Harpy Eagle's food level, which is increased by eating rabbits.
+    // The harpy eagle's food level.
     private int foodLevel;
 
     /**
@@ -54,7 +54,8 @@ public class HarpyEagle extends Animal
             foodLevel = PredatorPrey.getFoodValue(Sloth.class);
         }
     }
-    public static double getCreationProbability(){
+    
+    public static double getCreationProbability() {
         return CREATION_PROBABILITY;
     }
     

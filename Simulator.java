@@ -49,22 +49,13 @@ public class Simulator
             depth = DEFAULT_DEPTH;
             width = DEFAULT_WIDTH;
         }
-        
-        //animals = new ArrayList<>();
-        
-        //animal to living being
-        livingBeings=new ArrayList<>();
+
+        livingBeings = new ArrayList<>();
         
         jungle = new Jungle(depth, width);
     
-        // Create a view of the state of each location in the jungle and assign colours to each species
+        // Create a view of the state of each cell in the jungle
         view = new SimulatorView(depth, width);
-        view.setColor(Sloth.class, Color.orange);
-        view.setColor(HarpyEagle.class, Color.blue);
-        view.setColor(Jaguar.class,Color.red);
-        view.setColor(Capybara.class,Color.magenta);
-        view.setColor(Monkey.class,Color.yellow);
-        view.setColor(Plant.class,Color.green);
         
         // Setup a valid starting point.
         reset();
@@ -88,7 +79,7 @@ public class Simulator
     {
         for(int step = 1; step <= numSteps && view.isViable(jungle); step++) {
             simulateOneStep();
-            delay(100);   // uncomment this to run more slowly
+            delay(100);
         }
     }
     
@@ -100,13 +91,12 @@ public class Simulator
     public void simulateOneStep()
     {
         step++;
-        int hour = view.getHour();
+        int hour = view.getHour(); // Gets the hour of the day, used for time-based activities in act(...) method
         jungle.changeWeather();
-        //System.out.println(jungle.getWeather().name());
-        
-        // List to store all living beings on the jungle
-        List<LivingBeing> newLivingBeings= new ArrayList<>();
-        for(Iterator<LivingBeing> it = livingBeings.iterator(); it.hasNext(); ) {
+        // List to store all new living beings in the jungle after one step
+        List<LivingBeing> newLivingBeings = new ArrayList<>();
+        // Loops through each living being in current list and checks whether it is alive prior to moving, then adds it to above list after making a move
+        for(Iterator<LivingBeing> it = livingBeings.iterator(); it.hasNext();) {
             LivingBeing livingBeing = it.next();
             if(!livingBeing.isAlive()) {
                 it.remove();
@@ -117,8 +107,9 @@ public class Simulator
                 it.remove();
             }
         }
+        
         livingBeings.addAll(newLivingBeings);
-        view.showStatus(step, jungle);
+        view.showStatus(step, jungle); // update GUI
     }
         
     /**
@@ -143,18 +134,18 @@ public class Simulator
         jungle.clear();
         for(int row = 0; row < jungle.getDepth(); row++) {
             for(int col = 0; col < jungle.getWidth(); col++) {
-                for(Class<? extends LivingBeing> livingBeingClass: LivingBeingRegistry.getLivingBeingClass()){
+                // Loops through each LivingBeing in the registry, invokes a method to retrieve probability of creation and places it in the jungle appropriately
+                for(Class<? extends LivingBeing> livingBeingClass : LivingBeingRegistry.getLivingBeingClass()){
                     try{
                         double probability = (double) livingBeingClass.getMethod("getCreationProbability").invoke(null);
-                        if (rand.nextDouble()<= probability){
-                            //System.out.println("animal added to jungle");
+                        if(rand.nextDouble()<= probability) {
                             Location location = new Location(row,col);
-                            Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class);
-                            LivingBeing livingBeing = constructor.newInstance(true,jungle,location);
+                            LivingBeing livingBeing = livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class).newInstance(true,jungle,location);
                             livingBeings.add(livingBeing);
                             break;
                         }
-                    }catch(Exception e){
+                    }
+                    catch(Exception e) {
                         e.printStackTrace();
                     }
                 }

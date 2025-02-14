@@ -1,10 +1,11 @@
 import java.util.HashMap;
 import java.util.Set;
 /**
- * this stores the predator and prey relationships between classes and also the food value of each prey
+ * A model for the predator and prey relationships between predators and their respective preys.
+ * Also responsible for storing food values of preys.
  *
- * @author (your name)
- * @version (a version number or a date)
+ * @author Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class PredatorPrey
 {

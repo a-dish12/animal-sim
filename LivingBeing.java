@@ -1,10 +1,11 @@
 import java.util.List;
 
 /**
- * Write a description of class LivingBeing here.
+ * A model to represent any living being in the jungle (both animals and plants),
+ * also stores any shared attributes and methods.
  *
- * @author (your name)
- * @version (a version number or a date)
+ * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public abstract class LivingBeing
 {

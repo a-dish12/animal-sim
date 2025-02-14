@@ -1,9 +1,10 @@
 import java.util.List;
+
 /**
- * Keeps track of all animal classes in the program, simulator class no longer needs to know which animal classes exist or not
- * this class handles this part of the job
- * @author (your name)
- * @version (a version number or a date)
+ * Keeps track of all animal classes in the program centrally.
+ * 
+ * @author Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class LivingBeingRegistry
 {

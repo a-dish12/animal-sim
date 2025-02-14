@@ -5,8 +5,8 @@ import java.util.Iterator;
 /**
  * A class representing shared characteristics of animals.
  * 
- * @author David J. Barnes and Michael Kölling
- * @version 2016.02.29 (2)
+ * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public abstract class Animal extends LivingBeing
 {

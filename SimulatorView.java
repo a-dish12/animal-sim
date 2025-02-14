@@ -11,8 +11,8 @@ import java.util.Map;
  * Colors for each type of species can be defined using the
  * setColor method.
  * 
- * @author David J. Barnes and Michael Kölling
- * @version 2016.02.29
+ * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class SimulatorView extends JFrame
 {
@@ -43,7 +43,13 @@ public class SimulatorView extends JFrame
     {
         stats = new JungleStats();
         colors = new LinkedHashMap<>();
-
+        setColor(Sloth.class, Color.orange);
+        setColor(HarpyEagle.class, Color.blue);
+        setColor(Jaguar.class,Color.red);
+        setColor(Capybara.class,Color.magenta);
+        setColor(Monkey.class,Color.yellow);
+        setColor(Plant.class,Color.green);
+        
         setTitle("Jungle Simulation");
         stepLabel = new JLabel(STEP_PREFIX, JLabel.CENTER); // can be deleted
         population = new JLabel(POPULATION_PREFIX, JLabel.CENTER);
@@ -105,8 +111,7 @@ public class SimulatorView extends JFrame
         }
             
         stepLabel.setText(STEP_PREFIX + step); // can be deleted
-        stats.setDayAndTime(step);
-        String time= "Day: "+ stats.getDay() +" time: "+ String.format("%02d",stats.getHour())+ ":"+ String.format("%02d",stats.getMinute());
+        String time = stats.getDayAndTime(step);
         timeLabel.setText(time);
         stats.reset();
         

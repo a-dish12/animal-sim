@@ -2,10 +2,12 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Write a description of class Plant here.
+ * A model of plants in the simulation.
+ * Plants can age and die. Plant breeding is done in other 
+ * animal classes and is done so by seed spreading.
  *
- * @author (your name)
- * @version (a version number or a date)
+ * @author Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class Plant extends LivingBeing
 {

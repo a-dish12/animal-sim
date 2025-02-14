@@ -6,8 +6,8 @@ import java.util.HashMap;
  * of a jungle. It is flexible: it will create and maintain a counter 
  * for any class of object that is found within the jungle.
  * 
- * @author David J. Barnes and Michael Kölling
- * @version 2016.02.29
+ * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class JungleStats
 {
@@ -55,23 +55,6 @@ public class JungleStats
         if(step == 0){ // ensures default time stays in place rather than incrementing already
         }
         else {
-            step=step*12;
-            minute = step % 60;
-            if(minute == 0){
-                hour++;
-                if(hour == 24){
-                    day++;
-                    hour = 0;
-                }
-            }
-        }
-        return "Day: "+day+ " Time: "+String.format("%02d", hour) +":" + String.format("%02d", minute);
-    }
-    
-    public void setDayAndTime(int step){
-        if(step == 0){ // ensures default time stays in place rather than incrementing already
-        }
-        else {
             step=step*60;
             minute = step % 60;
             if(minute == 0){
@@ -82,18 +65,11 @@ public class JungleStats
                 }
             }
         }
+        return String.format("Day: %d Time: %02d:%02d", day, hour, minute);
     }
-    
-    public int getMinute(){
-        return minute;
-    }
-    
+
     public int getHour(){
         return hour;
-    }
-    
-    public int getDay(){
-        return day;
     }
     
     /**
