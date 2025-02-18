@@ -75,19 +75,28 @@ public class HarpyEagle extends Animal
      * @param jungle The jungle currently occupied.
      * @param newHarpy Eagles A list to return newly born Harpy Eagles.
      */
-    public void act(List<LivingBeing> newHarpyEagles,int hour)
+     public void act(List<LivingBeing> newHarpyEagles)
     {
         incrementAge();
         incrementHunger();
         
         
         if(isAlive()) {
-            if(findMate(getLocation(),this)){
-                giveBirth(newHarpyEagles);
-            }            
-            
-          
-            if(isEatingTime(hour) &&isHungry()){
+
+            if(this.isInfected()){          // animal infected
+                infectNeighbouringAnimals(this);
+                if(this.getJungle().getStep()-this.getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
+                    // animal is not yet cured
+                    System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
+                }else{                      // animal is now cured
+                    this.setInfectedToFalse();
+                }
+            }
+
+
+            attemptToMate(getLocation(),this,newHarpyEagles);
+
+            if(isEatingTime(this.getJungle().getHour()) &&isHungry()){
                 //System.out.println("eating time for eagles");
                 Location newLocation = findFood(this);  // Move towards a source of food if found.
                 if (newLocation!=null){
@@ -105,6 +114,8 @@ public class HarpyEagle extends Animal
                     setDead();
                 }
             }
+
+
         }
     }
     
@@ -152,7 +163,7 @@ public class HarpyEagle extends Animal
      * New births will be made into free adjacent locations.
      * @param newHarpy Eagles A list to return newly born Harpy Eaglees.
      */
-    private void giveBirth(List<LivingBeing> newHarpyEagles)
+    public boolean giveBirth(List<LivingBeing> newHarpyEagles)
     {
         // New Harpy Eaglees are born into adjacent locations.
         // Get a list of adjacent free locations.
@@ -165,6 +176,7 @@ public class HarpyEagle extends Animal
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newHarpyEagles.add(young);
         }
+        return births>0;
     }
         
     /**

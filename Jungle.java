@@ -23,6 +23,11 @@ public class Jungle
     private Object[][] jungle;
     // to keep track of weather.
     private Weather weather;
+    
+    private int minute;
+    private int hour;
+    private int day;
+    private int step;
 
     /**
      * Represent a jungle of the given dimensions.
@@ -35,6 +40,10 @@ public class Jungle
         this.width = width;
         jungle = new Object[depth][width];
         weather=Weather.SUNNY;  // initialise weather to sunny.
+         day=1;
+        hour=0;
+        minute=0;
+        step=0;
     }
     
     /**
@@ -48,6 +57,41 @@ public class Jungle
             }
         }
     }
+    
+     public void setDayAndTime(int step){
+        if(step != 0){ // ensures default time stays in place rather than incrementing already
+            step=step*60;
+            minute = step % 60;
+            if(minute == 0){
+                hour++;
+                if(hour == 24){
+                    day++;
+                    hour = 0;
+                }
+            }
+        }
+    }
+    
+     public void setStep(int step){
+        this.step=step;
+    }
+
+    public int getStep(){
+        return step;
+    }
+
+    public int getMinute(){
+        return minute;
+    }
+
+    public int getHour(){
+        return hour;
+    }
+
+    public int getDay(){
+        return day;
+    }
+    
     /**
      * will attempt to change weather after a given number of steps 
      * each type of weather will have some probabilities associated with it

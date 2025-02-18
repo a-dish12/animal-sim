@@ -55,7 +55,10 @@ public class Simulator
         jungle = new Jungle(depth, width);
     
         // Create a view of the state of each cell in the jungle
-        view = new SimulatorView(depth, width);
+        
+        
+        view = new SimulatorView(depth, width,jungle);
+        
         
         // Setup a valid starting point.
         reset();
@@ -88,28 +91,46 @@ public class Simulator
      * Iterate over the whole jungle updating the state of each
      * prey and predator
      */
-    public void simulateOneStep()
+     public void simulateOneStep()
     {
         step++;
-        int hour = view.getHour(); // Gets the hour of the day, used for time-based activities in act(...) method
-        jungle.changeWeather();
-        // List to store all new living beings in the jungle after one step
-        List<LivingBeing> newLivingBeings = new ArrayList<>();
-        // Loops through each living being in current list and checks whether it is alive prior to moving, then adds it to above list after making a move
+        jungle.setStep(step);
+        //System.out.println(step);
+        
+
+        if(step %3==0){
+            jungle.changeWeather();
+        }
+
+        // Provide space for newborn animals. 
+        //List<Animal> newAnimals = new ArrayList<>();  
+        // animal to living Being
+        List<LivingBeing> newLivingBeings= new ArrayList<>();
+        
+        //animal to living being
+
         for(Iterator<LivingBeing> it = livingBeings.iterator(); it.hasNext();) {
+            //System.out.println(c++);
             LivingBeing livingBeing = it.next();
-            if(!livingBeing.isAlive()) {
+            if (!livingBeing.isAlive()) {
                 it.remove();
                 continue;
             }
-            livingBeing.act(newLivingBeings,hour);
-            if(!livingBeing.isAlive()) {
+
+            livingBeing.act(newLivingBeings);
+
+            if (!livingBeing.isAlive()) {
                 it.remove();
             }
+
         }
+        // Add the newly born preys and predators to the main lists.
+        //animals.addAll(newAnimals);
+        
+        //animal to living being
         
         livingBeings.addAll(newLivingBeings);
-        view.showStatus(step, jungle); // update GUI
+        view.showStatus(step, jungle);
     }
         
     /**
@@ -134,21 +155,42 @@ public class Simulator
         jungle.clear();
         for(int row = 0; row < jungle.getDepth(); row++) {
             for(int col = 0; col < jungle.getWidth(); col++) {
-                // Loops through each LivingBeing in the registry, invokes a method to retrieve probability of creation and places it in the jungle appropriately
-                for(Class<? extends LivingBeing> livingBeingClass : LivingBeingRegistry.getLivingBeingClass()){
+                for(Class<? extends LivingBeing> livingBeingClass: LivingBeingRegistry.getLivingBeingClass()){
                     try{
                         double probability = (double) livingBeingClass.getMethod("getCreationProbability").invoke(null);
-                        if(rand.nextDouble()<= probability) {
+                        if (rand.nextDouble()<= probability){
+
                             Location location = new Location(row,col);
-                            LivingBeing livingBeing = livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class).newInstance(true,jungle,location);
+                            Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class);
+                            LivingBeing livingBeing = constructor.newInstance(true,jungle,location);
                             livingBeings.add(livingBeing);
+                            System.out.println(livingBeing+" added to field");
+
+                            infectAnimalWhenPopulating(livingBeing);    // checks if animal, then may or may not infect it
                             break;
                         }
-                    }
-                    catch(Exception e) {
+                    }catch(Exception e){
                         e.printStackTrace();
                     }
                 }
+            }
+        }
+    }
+    
+     /**
+     * helper function for populate to check if instance of animal
+     * and whether it should be infected or not
+     * @param livingBeing
+     */
+
+    public void  infectAnimalWhenPopulating(LivingBeing livingBeing){
+        Random rand = Randomizer.getRandom();
+        if(livingBeing instanceof Animal){
+            Animal animal=(Animal) livingBeing;
+            if(rand.nextDouble()<=Animal.getInfectionProbAtBirth()){
+                System.out.println(animal +" will be infected");
+                animal.setInfectedToTrue();
+                animal.setStepInfected(animal.getJungle().getStep());
             }
         }
     }

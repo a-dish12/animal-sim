@@ -29,11 +29,12 @@ public class Jaguar extends Animal
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
-    // Individual characteristics (instance jungles).
+    // Individual characteristics (instance fields).
     // The jaguar's age.
     private int age;
     // The jaguar's food level, which is increased by eating rabbits.
     private int foodLevel;
+   
 
     /**
      * Create a jaguar. A jaguar can be created as a new born (age zero
@@ -71,17 +72,29 @@ public class Jaguar extends Animal
      * @param jungle The jungle currently occupied.
      * @param newJaguares A list to return newly born jaguares.
      */
-    public void act(List<LivingBeing> newJaguars,int hour)
+    public void act(List<LivingBeing> newJaguars)
     {
         incrementAge();
         incrementHunger();
+
         if(isAlive()) {
-            if(findMate(getLocation(),this)){
-                giveBirth(newJaguars);
-            }            
+
             
+            if(this.isInfected()){          // animal infected
+                infectNeighbouringAnimals(this);
+                if(this.getJungle().getStep()-this.getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
+                    // animal is not yet cured
+                    System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
+                }else{                      // animal is now cured
+                    this.setInfectedToFalse();
+
+
+                }
+            }
+
+            attemptToMate(getLocation(),this,newJaguars);
             Location newLocation=null;
-            if (isEatingTime(hour) && isHungry()){
+            if (isEatingTime(this.getJungle().getHour()) && isHungry()){
                 
                 //System.out.println("food level is : "+foodLevel);
                 newLocation = findFood(this);  // Move towards a source of food if found.
@@ -89,8 +102,9 @@ public class Jaguar extends Animal
                     setLocation(newLocation);
                     //System.out.println("Jaguar ate");
                 }
-                
+
             }
+
             newLocation = getJungle().freeAdjacentLocation(getLocation());       // move to a new location irrespective of whether food was found
             if(newLocation!=null){
                 setLocation(newLocation);
@@ -98,26 +112,8 @@ public class Jaguar extends Animal
                 setDead();  //overcrowding
                 //System.out.println("died overcrowded");
             }
-            /*
-            if(isEatingTime(hour) && isHungry()){
-                //System.out.println("eating time for jaguars and the food Level is "+ getFoodLevel());
-                Location newLocation = findFood(this);  // Move towards a source of food if found.
-                if (newLocation!=null){
-                    setLocation(newLocation);
-                }else{
-                    newLocation = getJungle().freeAdjacentLocation(getLocation());       // No food found - try to move to a free location.
-                }
-                
-                // See if it was possible to move.
-                if(newLocation != null) {
-                    setLocation(newLocation);
-                }
-                else {
-                    // Overcrowding.
-                    setDead();
-                }
-            }
-            */
+
+
         }
     }
     /**
@@ -159,23 +155,27 @@ public class Jaguar extends Animal
      * New births will be made into free adjacent locations.
      * @param newJaguar A list to return newly born jaguar.
      */
-    private void giveBirth(List<LivingBeing> newJaguars)
+     public boolean giveBirth(List<LivingBeing> newJaguars)
     {
         // New jaguares are born into adjacent locations.
         // Get a list of adjacent free locations.
         Jungle jungle = getJungle();
         List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
         int births = breed();
-        for(int b = 0; b < births && free.size() > 0; b++) {
+        for(int b = 0; b < births && !free.isEmpty(); b++) {
             Location loc = free.remove(0);
             Jaguar young = new Jaguar(false, jungle, loc);
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newJaguars.add(young);
         }
+        return births>0;
     }
     
     private boolean isEatingTime(int hour){
-        return true;
+        return (hour>=6 && hour<=13);
+            //System.out.println("eating time for jaguars");
+
+
     }
     
     /**

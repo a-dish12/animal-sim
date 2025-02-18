@@ -71,24 +71,33 @@ public class Monkey extends Animal
      * eating the plant
      * @param newmonkeys A list to return newly born monkeys.
      */
-    public void act(List<LivingBeing> newMonkeysAndPlants,int hour)
+     public void act(List<LivingBeing> newMonkeysAndPlants)
     {
         incrementAge();
         incrementHunger();
         if(isAlive()) {
-            if(findMate(getLocation(),this)){
-                giveBirth(newMonkeysAndPlants);
-            }            
-            
+
+            if(this.isInfected()){          // animal infected
+                infectNeighbouringAnimals(this);
+                if(this.getJungle().getStep()-this.getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
+                    // animal is not yet cured
+                    System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
+                }else{                      // animal is now cured
+                    this.setInfectedToFalse();
+                }
+            }
+            attemptToMate(getLocation(),this,newMonkeysAndPlants);
+
             // Try to move into a free location.
             Location newLocation=null;
-            if (isEatingTime(hour)){
+            if (isEatingTime(this.getJungle().getHour()) && isHungry()){
                 //System.out.println("food level is : "+foodLevel);
                 newLocation = findFood(this);  // Move towards a source of food if found.
                 if (newLocation!=null){
                     setLocation(newLocation);
+                    disperseSeeds(newMonkeysAndPlants);
                 }
-                disperseSeeds(newMonkeysAndPlants);
+
             }
             
             newLocation = getJungle().freeAdjacentLocation(getLocation());
@@ -98,6 +107,8 @@ public class Monkey extends Animal
                 setDead();  //overcrowding
                 //System.out.println("died overcrowded");
             }
+
+
         }
     }
     
@@ -132,7 +143,7 @@ public class Monkey extends Animal
      * New births will be made into free adjacent locations.
      * @param newmonkeys A list to return newly born monkeys.
      */
-    private void giveBirth(List<LivingBeing> newmonkeys)
+     public boolean giveBirth(List<LivingBeing> newmonkeys)
     {
         // New monkeys are born into adjacent locations.
         // Get a list of adjacent free locations.
@@ -145,6 +156,7 @@ public class Monkey extends Animal
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newmonkeys.add(young);
         }
+        return births>0;
     }
     /**
      * Make this monkey more hungry. This could result in the monkey's death.

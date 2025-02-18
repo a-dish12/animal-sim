@@ -81,33 +81,45 @@ public class Capybara extends Animal
      * @param newCapybarasAndPlants A list to add newly born capybaras and plants
      * @param hour The current hour in the simulation (for time-based behaviours)
      */
-    public void act(List<LivingBeing> newCapybarasAndPlants,int hour)
+    public void act(List<LivingBeing> newCapybarasAndPlants)
     {
         incrementAge();
         incrementHunger();
         
-        // Check if animal is alive after having made them increase in age and hunger
-        if(isAlive()) {
-            // If current capybara object finds a mate in an adjacent cell, gives birth
-            if(findMate(getLocation(), this)) { 
-                giveBirth(newCapybarasAndPlants);
+        if(isAlive()){
+
+            if(this.isInfected()){          // animal infected
+                infectNeighbouringAnimals(this);
+                if(this.getJungle().getStep()-this.getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
+                    // animal is not yet cured
+                    System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
+                }else{                      // animal is now cured
+                    this.setInfectedToFalse();
+                }
             }
-            Location newLocation = null; // To carry out checks below to find new location
-            if(isEatingTime(hour) && isHungry()) {
-                newLocation = findFood(this);
-                if(newLocation != null) {
+
+            attemptToMate(getLocation(),this,newCapybarasAndPlants);
+
+            Location newLocation=null;
+            if (isEatingTime(this.getJungle().getHour()) && isHungry()){
+                
+                //System.out.println("food level is : "+foodLevel);
+                newLocation = findFood(this);  // Move towards a source of food if found.
+                if (newLocation!=null){
                     setLocation(newLocation);
                 }
                 disperseSeeds(newCapybarasAndPlants);
             }
-            // Irrespective of eating, capybara will move. If no free location, death due to overcrowding
+
             newLocation = getJungle().freeAdjacentLocation(getLocation());
-            if(newLocation != null) {
+            if(newLocation!=null){              //still move to a new location irrespective of whether food was found 
                 setLocation(newLocation);
+            }else{
+                setDead();  //overcrowding
+                //System.out.println("died overcrowded");
             }
-            else {
-                setDead();
-            }
+
+
         }
     }
     
@@ -184,7 +196,7 @@ public class Capybara extends Animal
      * New births will be made into free adjacent locations.
      * @param newCapybaras A list to return newly born capybaras.
      */
-    private void giveBirth(List<LivingBeing> newCapybaras)
+    public boolean giveBirth(List<LivingBeing> newCapybaras)
     {
         // New capybaras are born into adjacent locations.
         // Get a list of adjacent free locations.
@@ -197,6 +209,7 @@ public class Capybara extends Animal
             //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newCapybaras.add(young);
         }
+        return births>0;
     }
         
     /**

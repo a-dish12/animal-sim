@@ -39,7 +39,7 @@ public class SimulatorView extends JFrame
      * @param height The simulation's height.
      * @param width  The simulation's width.
      */
-    public SimulatorView(int height, int width)
+    public SimulatorView(int height, int width,Jungle jungle)
     {
         stats = new JungleStats();
         colors = new LinkedHashMap<>();
@@ -95,10 +95,7 @@ public class SimulatorView extends JFrame
         }
     }
     
-    public int getHour(){
-        return stats.getHour();
-    }
-
+   
     /**
      * Show the current status of the jungle.
      * @param step Which iteration step it is.
@@ -111,7 +108,8 @@ public class SimulatorView extends JFrame
         }
             
         stepLabel.setText(STEP_PREFIX + step); // can be deleted
-        String time = stats.getDayAndTime(step);
+        jungle.setDayAndTime(step);
+        String time = "Day: "+ jungle.getDay() +" time: "+ String.format("%02d",jungle.getHour())+ ":"+ String.format("%02d",jungle.getMinute()) +" Weather: "+ jungle.getWeather().name();
         timeLabel.setText(time);
         stats.reset();
         

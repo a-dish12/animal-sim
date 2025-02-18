@@ -15,9 +15,7 @@ public class JungleStats
     private HashMap<Class, Counter> counters;
     // Whether the counters are currently up to date.
     private boolean countsValid;
-    private int day;
-    private int hour;
-    private int minute;
+    
     /**
      * Construct a JungleStats object.
      */
@@ -25,9 +23,7 @@ public class JungleStats
     {
         // Set up a collection for counters for each type of animal that
         // we might find
-        day=1;
-        hour=0;
-        minute=0;
+      
         counters = new HashMap<>();
         countsValid = true;
     }
@@ -51,26 +47,6 @@ public class JungleStats
         }
         return buffer.toString();
     }
-    public String getDayAndTime(int step){
-        if(step == 0){ // ensures default time stays in place rather than incrementing already
-        }
-        else {
-            step=step*60;
-            minute = step % 60;
-            if(minute == 0){
-                hour++;
-                if(hour == 24){
-                    day++;
-                    hour = 0;
-                }
-            }
-        }
-        return String.format("Day: %d Time: %02d:%02d", day, hour, minute);
-    }
-
-    public int getHour(){
-        return hour;
-    }
     
     /**
      * Invalidate the current set of statistics; reset all 
@@ -84,7 +60,6 @@ public class JungleStats
             count.reset();
         }
     }
-
     /**
      * Increment the count for one class of animal.
      * @param animalClass The class of animal to increment.

@@ -20,15 +20,12 @@ public abstract class LivingBeing
      */
     public LivingBeing(Jungle jungle,Location location)
     {
-        if(jungle==null){
-            System.out.println("jungle is null,not good for "+ this.getClass().getSimpleName());
-        }
         this.jungle=jungle;
         setLocation(location);
         alive=true;
     }
     //animal to living being
-    abstract public void act(List<LivingBeing> newLivingBeings,int hour);
+    abstract public void act(List<LivingBeing> newLivingBeings);
     
     //animal to living being
     
