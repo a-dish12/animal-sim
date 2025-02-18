@@ -10,7 +10,7 @@ import java.util.Iterator;
  */
 public abstract class Animal extends LivingBeing
 {
-    // animal's gender
+    // animal's gender....
     private String gender;
     
     private static int count=0;
