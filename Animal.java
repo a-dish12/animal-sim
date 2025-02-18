@@ -28,6 +28,8 @@ public abstract class Animal extends LivingBeing
 
     private static final int CURE_INTERVAL=5;
 
+    private static final double DISEASE_FATALITY_INCREMENT=0.005;
+
     // step count when animal last conceived
     private int stepConceived;
     // step count when animal last infected
@@ -37,6 +39,9 @@ public abstract class Animal extends LivingBeing
 
     //whether animal is infected or not
     private boolean infected;
+
+    // how fatal the disease is
+    private double diseaseFatalityRate;
     
     private static final Random rand = Randomizer.getRandom();
     
@@ -52,6 +57,7 @@ public abstract class Animal extends LivingBeing
        super(jungle,location);
        gender= rand.nextBoolean() ? "MALE": "FEMALE";
        canConceive=true;
+       diseaseFatalityRate=0.01;
     }
     
     

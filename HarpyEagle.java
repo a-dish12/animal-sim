@@ -83,39 +83,62 @@ public class HarpyEagle extends Animal
         
         if(isAlive()) {
 
-            if(this.isInfected()){          // animal infected
-                infectNeighbouringAnimals(this);
-                if(this.getJungle().getStep()-this.getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
-                    // animal is not yet cured
-                    System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
-                }else{                      // animal is now cured
-                    this.setInfectedToFalse();
-                }
+            checkIfInfected();
+            if(isAlive()){
+                attemptToMate(getLocation(),this,newHarpyEagles);
+
+                checkIfShouldEat();
             }
+        }
+    }
 
+    /**
+     * helper function for act, checks if harpy eagle is infected
+     * or cured
+     */
+    private void checkIfInfected(){
+        if(isInfected()){          // animal infected
 
-            attemptToMate(getLocation(),this,newHarpyEagles);
-
-            if(isEatingTime(this.getJungle().getHour()) &&isHungry()){
-                //System.out.println("eating time for eagles");
-                Location newLocation = findFood(this);  // Move towards a source of food if found.
-                if (newLocation!=null){
-                    setLocation(newLocation);
-                }else{
-                    newLocation = getJungle().freeAdjacentLocation(getLocation());       // No food found - try to move to a free location.
-                }
-                
-                // See if it was possible to move.
-                if(newLocation != null) {
-                    setLocation(newLocation);
-                }
-                else {
-                    // Overcrowding.
-                    setDead();
-                }
+            infectNeighbouringAnimals(this);
+            if(getJungle().getStep()-getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
+                // animal is not yet cured
+                System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
+            }else{                      // animal is now cured
+                setInfectedToFalse();
             }
+        }
+    }
 
+    /**
+     * helper function for act, checks if harpy eagle should eat
+     * in this case will also check if can move since harpy eagles
+     * will only move to eat
+     */
+    private void checkIfShouldEat(){
+        Location newLocation;
+        if (isEatingTime(getJungle().getHour()) && isHungry()){
+            //System.out.println("food level is : "+foodLevel);
+            newLocation = findFood(this);  // Move towards a source of food if found.
+            if (newLocation!=null){
+                setLocation(newLocation);
+                //System.out.println("Jaguar ate");
+            }else{
+                checkIfCanMove();
+            }
+        }
+    }
 
+    /**
+     * helper function for act and checkIfShouldEat
+     */
+    private void checkIfCanMove(){
+        Location newLocation;
+        newLocation = getJungle().freeAdjacentLocation(getLocation());       // move to a new location irrespective of whether food was found
+        if(newLocation!=null){
+            setLocation(newLocation);
+        }else{
+            setDead();  //overcrowding
+            //System.out.println("died overcrowded");
         }
     }
     

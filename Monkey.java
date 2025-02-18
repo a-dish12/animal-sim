@@ -76,39 +76,66 @@ public class Monkey extends Animal
         incrementAge();
         incrementHunger();
         if(isAlive()) {
+            checkIfInfected();
 
-            if(this.isInfected()){          // animal infected
-                infectNeighbouringAnimals(this);
-                if(this.getJungle().getStep()-this.getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
-                    // animal is not yet cured
-                    System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
-                }else{                      // animal is now cured
-                    this.setInfectedToFalse();
-                }
+            if (isAlive()){
+                attemptToMate(getLocation(),this,newMonkeysAndPlants);
+
+
+                checkIfShouldEat(newMonkeysAndPlants);
+
+                checkIfCanMove();
             }
-            attemptToMate(getLocation(),this,newMonkeysAndPlants);
 
-            // Try to move into a free location.
-            Location newLocation=null;
-            if (isEatingTime(this.getJungle().getHour()) && isHungry()){
-                //System.out.println("food level is : "+foodLevel);
-                newLocation = findFood(this);  // Move towards a source of food if found.
-                if (newLocation!=null){
-                    setLocation(newLocation);
-                    disperseSeeds(newMonkeysAndPlants);
-                }
+        }
+    }
 
+
+    /**
+     * helper function for act, checks if monkey is infected
+     * or cured
+     */
+    private void checkIfInfected(){
+        if(isInfected()){          // animal infected
+
+            infectNeighbouringAnimals(this);
+            if(getJungle().getStep()-getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
+                // animal is not yet cured
+                System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
+            }else{                      // animal is now cured
+                setInfectedToFalse();
             }
-            
-            newLocation = getJungle().freeAdjacentLocation(getLocation());
-            if(newLocation!=null){          //still move to a new location irrespective of whether food was found 
+        }
+    }
+
+    /**
+     * helper function for act, checks if monkey should eat
+     * will call disperse seeds if the monkey ate the plant
+     */
+    private void checkIfShouldEat(List<LivingBeing> newMonkeysAndPlants){
+        Location newLocation;
+        if (isEatingTime(getJungle().getHour()) && isHungry()){
+            //System.out.println("food level is : "+foodLevel);
+            newLocation = findFood(this);  // Move towards a source of food if found.
+            if (newLocation!=null){
                 setLocation(newLocation);
-            }else{
-                setDead();  //overcrowding
-                //System.out.println("died overcrowded");
+                disperseSeeds(newMonkeysAndPlants);
             }
 
+        }
+    }
 
+    /**
+     * helper function for act
+     */
+    private void checkIfCanMove(){
+        Location newLocation;
+        newLocation = getJungle().freeAdjacentLocation(getLocation());       // move to a new location irrespective of whether food was found
+        if(newLocation!=null){
+            setLocation(newLocation);
+        }else{
+            setDead();  //overcrowding
+            //System.out.println("died overcrowded");
         }
     }
     
