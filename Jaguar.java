@@ -76,58 +76,53 @@ public class Jaguar extends Animal
     {
         incrementAge();
         incrementHunger();
+        dehydrate();
 
         if(isAlive()) {
 
             checkIfInfected();
+
             if(isAlive()){
                 attemptToMate(getLocation(),this,newJaguars);
 
                 checkIfShouldEat();
+                if(isThirsty()){            // move towards water only
+                    System.out.println(this+" is thirsty, water level is "+getWaterLevel()+" location is "+ getLocation().getRow()+":"+getLocation().getCol());
+                    Location nextLocation=findWater();
+                    if(getJungle().getObjectAt(nextLocation)instanceof Water){  // water in adjacent cells
+                            System.out.println(this+" found water at "+nextLocation.getRow()+":"+nextLocation.getCol());
+                            System.out.println("water level was "+getWaterLevel());
+                            increaseWaterLevel();
+                            resetNearestWaterCoordinates();
+                    }else{
+                        setLocation(nextLocation);
+                        System.out.println(this +"moved to "+nextLocation.getRow()+":"+nextLocation.getCol()+"for water");
+                    }
 
-                checkIfCanMove();
+                }else{
+                    checkIfCanMove();
+                }
+
             }
 
-        }
-    }
-
-    /**
-     * helper function for act, checks if jaguar is infected
-     * or cured
-     * @param jaguar
-     */
-    private void checkIfInfected(){
-        if(isInfected()){          // animal infected
-
-            infectNeighbouringAnimals(this);
-            if(getJungle().getStep()-getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
-                // animal is not yet cured
-                System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
-            }else{                      // animal is now cured
-                setInfectedToFalse();
-            }
         }
     }
 
     /**
      * helper function for act, checks if jaguar should eat
+     * no longer moves to the location of prey
      * @param jaguar
      */
     private void checkIfShouldEat(){
-        Location newLocation;
         if (isEatingTime(getJungle().getHour()) && isHungry()){
             //System.out.println("food level is : "+foodLevel);
-            newLocation = findFood(this);  // Move towards a source of food if found.
-            if (newLocation!=null){
-                setLocation(newLocation);
-                //System.out.println("Jaguar ate");
-            }
+           findFood(this);  // Move towards a source of food if found.
         }
     }
 
     private void checkIfCanMove(){
         Location newLocation;
-        newLocation = getJungle().freeAdjacentLocation(getLocation());       // move to a new location irrespective of whether food was found
+        newLocation = getJungle().freeAdjacentLocation(getLocation());       // move to a new location
         if(newLocation!=null){
             setLocation(newLocation);
         }else{
@@ -150,6 +145,7 @@ public class Jaguar extends Animal
         age++;
         if(age > MAX_AGE) {
             setDead();
+            System.out.println(this+" died of old age");
         }
     }
     
@@ -161,7 +157,7 @@ public class Jaguar extends Animal
         foodLevel--;
         if(foodLevel <= 0) {
             setDead();
-            //System.out.println("jaguar died of hunger");
+            System.out.println(this+" died of hunger");
         }
     }
     

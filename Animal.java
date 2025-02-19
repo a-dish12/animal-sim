@@ -1,6 +1,4 @@
-import java.util.List;
-import java.util.Random;
-import java.util.Iterator;
+import java.util.*;
 
 /**
  * A class representing shared characteristics of animals.
@@ -30,6 +28,8 @@ public abstract class Animal extends LivingBeing
 
     private static final double DISEASE_FATALITY_INCREMENT=0.005;
 
+    private static final int MAX_WATER_LEVEL=10;
+
     // step count when animal last conceived
     private int stepConceived;
     // step count when animal last infected
@@ -42,7 +42,12 @@ public abstract class Animal extends LivingBeing
 
     // how fatal the disease is
     private double diseaseFatalityRate;
-    
+
+    private int waterLevel;
+
+    // coordinates of closest water body, will be used when animal is thirsty
+    private int[] nearestWaterCoordinates=new int[]{-1,-1};
+
     private static final Random rand = Randomizer.getRandom();
     
     /**
@@ -58,7 +63,79 @@ public abstract class Animal extends LivingBeing
        gender= rand.nextBoolean() ? "MALE": "FEMALE";
        canConceive=true;
        diseaseFatalityRate=0.01;
+       waterLevel=10;
     }
+
+    public void incrementDiseaseFatalityRate(){
+        diseaseFatalityRate+=DISEASE_FATALITY_INCREMENT;
+    }
+
+    public double getDiseaseFatalityRate(){
+        return diseaseFatalityRate;
+    }
+
+    public void resetDiseaseFatalityRate(){
+        diseaseFatalityRate=0.005;
+    }
+
+    public void increaseWaterLevel(){
+        waterLevel=MAX_WATER_LEVEL;
+    }
+
+    public int getWaterLevel(){
+        return waterLevel;
+    }
+
+    public int[] getNearestWaterCoordinates(){
+        return nearestWaterCoordinates;
+    }
+
+    public void setNearestWaterCoordinates(double[] coordinates){
+        nearestWaterCoordinates[0]=(int)coordinates[0];
+        nearestWaterCoordinates[1]=(int)coordinates[1];
+    }
+
+    public void resetNearestWaterCoordinates(){
+        nearestWaterCoordinates=new int[]{-1,-1};
+    }
+
+
+
+    public void dehydrate(){
+        waterLevel--;
+        if(getWaterLevel()==0){
+            setDead();
+        }
+    }
+
+
+    /**
+     * helper function for act, checks if animal is infected
+     * or cured
+     */
+
+    public void checkIfInfected(){
+        if(isInfected()){          // animal infected
+
+            infectNeighbouringAnimals(this);
+            if(getJungle().getStep()-getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
+                // animal is not yet cured
+                //System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
+            }else{                      // animal is now cured
+                setInfectedToFalse();
+                resetDiseaseFatalityRate();                 // if cured then the next time the animal contracts the disease
+                                                            // fatality rate starts at initial value
+            }
+
+            if(rand.nextDouble()<=getDiseaseFatalityRate()){
+                setDead();
+                System.out.println(this +"died of the disease");
+            }
+            incrementDiseaseFatalityRate();     // each step that the animal is infected, the disease becomes more fatal
+
+        }
+    }
+
     
     
     /**
@@ -167,29 +244,191 @@ public abstract class Animal extends LivingBeing
      * @ param predator- the animal about to eat 
      */
     
-      protected Location findFood(Animal predator)
-    {
+    protected boolean findFood(Animal predator) {
         Jungle jungle = getJungle();
-        List<Location> adjacent = jungle.adjacentLocations(getLocation());
+        List<Location> adjacent = jungle.adjacentLocations(getLocation());          // looks for food in adjacent cells
         Iterator<Location> it = adjacent.iterator();
+
         while(it.hasNext()) {           //iterates over all free nearby locations
             Location where = it.next();
             Object livingBeing = jungle.getObjectAt(where); // gets Object at this location
 
             if(PredatorPrey.canEat(predator.getClass(),livingBeing)){                    //checks if animal instance can eat this object      
                 count++;
-                //System.out.println(predator.getClass().getSimpleName()+" is at "+predator.getLocation().getRow()+":"+predator.getLocation().getCol());
-                //System.out.println("where: "+where.getRow()+":"+where.getCol() );
+                eatPrey(predator,livingBeing);
+                return true;                        // eats only one prey
+            }
+        } 
+        return false;
+    }
 
-                LivingBeing creature= (LivingBeing) livingBeing;
-                System.out.println(predator + " ate " +creature);
-                creature.setDead();
-                predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
+    public boolean isThirsty(){
+        return getWaterLevel()<0.5*MAX_WATER_LEVEL;
+    }
 
+    public Location findWater(){
+        Location nextLocation=null;
 
-                if(creature instanceof Animal){         // checks if animal is being eaten
-                  infectPredatorAfterEating(predator,(Animal) creature);
+        List<Location> adjacent=getJungle().adjacentLocations(getLocation());
+        for(Location loc:adjacent){
+            if(getJungle().getObjectAt(loc) !=null){          // found water
+                if(getJungle().getObjectAt(loc) instanceof Water){
+                    System.out.println("found water for "+this +", water at "+loc.getRow()+":"+loc.getCol());
+                    return loc;
                 }
+            }
+        }
+        //else continue moving towards water
+
+        if(Arrays.equals(getNearestWaterCoordinates(), new int[]{-1, -1})){
+           findNearestWaterBodyCoordinates();
+        }
+        int min=Integer.MAX_VALUE;
+        List<Location> free=getJungle().getFreeAdjacentLocations(getLocation());
+        for(Location loc: free){
+
+
+
+            int freeRow=loc.getRow();// get coordinates of adjacent locations
+            int freeCol= loc.getCol();
+
+            int absoluteYDistance=Math.abs(freeRow-getNearestWaterCoordinates()[0]);
+            int absoluteXDistance=Math.abs(freeCol-getNearestWaterCoordinates()[1]);
+
+
+            //calculates distance between the free location and the water coordinate
+            int distance= (int)Math.sqrt(Math.pow(absoluteXDistance,2)+Math.pow(absoluteYDistance,2));
+
+            if(distance<min){
+                min=distance;
+                nextLocation=loc;
+            }
+        }
+        return nextLocation;
+    }
+
+
+    /**
+     * looks for water coordinate closest to animal
+     * checks only border coordinates
+     */
+    private void findNearestWaterBodyCoordinates(){
+        List<WaterBody> waterBodies=getJungle().getWaterBodies();
+        double min=Double.MAX_VALUE;
+        double[] coordinates={-1,-1};
+        for(WaterBody w: waterBodies){
+            int row =w.getRows()[0];       //checks first row
+            int col=w.getCols()[1];
+            //System.out.println("current water body being checked is "+w);
+
+
+            // Update min and coordinates using checkRowBorder
+            double[][] result = checkRowBorder(row, col, min);
+            if(result[1][0]<min){
+                min = result[1][0];  // Update min with the new value returned from checkRowBorder
+                coordinates =  result[0];  // Update coordinates
+                //System.out.println("minimum distance from top row "+result[1][0] +"coordinates :"+coordinates[0]+":"+coordinates[1]);
+            }
+
+
+            // Check first row again with updated min
+            result = checkRowBorder(w.getRows()[1], col, min); // Second row check
+            if(result[1][0]<min){
+                min = result[1][0];
+                coordinates = result[0];
+                //System.out.println("minimum distance from bottom row "+result[1][0]+"coordinates :"+coordinates[0]+":"+coordinates[1]);
+            }
+
+
+            // Check first column
+            result = checkColBorder(w.getRows()[1], 0, min);
+            if(result[1][0]<min){
+                min = result[1][0];
+                coordinates = result[0];
+                //System.out.println("minimum distance from left col "+result[1][0]+"coordinates :"+coordinates[0]+":"+coordinates[1]);
+            }
+
+
+            // Check last column
+            result = checkColBorder(w.getRows()[1], w.getCols()[1], min);
+            if(result[1][0]<min){
+                min = result[1][0];
+                coordinates = result[0];
+                //System.out.println("minimum distance from right col "+result[1][0]+"coordinates :"+coordinates[0]+":"+coordinates[1]);
+            }
+
+
+
+        }
+        //System.out.println("Closest coordinates "+ this +" location" +this.getLocation().getRow()+":"+this.getLocation().getCol()+" closest coordinates: " + coordinates[0] + ", " + coordinates[1] + ")");
+        //System.out.println("Minimum distance: " + min);
+
+        setNearestWaterCoordinates(coordinates);
+    }
+
+    private double[][] checkRowBorder(int row, int col,double min){
+            double[] tempCoordinates=new double[]{-1,-1};
+            for(int c=0;c<=col;c++){
+                Location animalLoc=getLocation();
+                int animalRow=animalLoc.getRow();
+                int animalCol= animalLoc.getCol();
+
+                int absoluteYDistance=Math.abs(animalRow-row);
+                int absoluteXDistance=Math.abs(animalCol-c);
+
+                double distance= Math.sqrt(Math.pow(absoluteXDistance,2)+Math.pow(absoluteYDistance,2));
+                if (distance<min){
+                    min=distance;
+                    tempCoordinates[0]=row;
+                    tempCoordinates[1]=c;
+                    //System.out.println("row border");
+                    //System.out.println("smallest distance from point "+row+":"+c + this +"at location "+getLocation().getRow()+":"+getLocation().getCol()+"is : "+min );
+                }
+            }
+            return new double[][]{
+                    tempCoordinates,
+                    {min}
+            };
+    }
+    private double[][] checkColBorder(int row,int col, double min){
+        double[] tempCoordinates=new double[]{-1,-1};
+        for(int r=0;r<=row;r++){
+            Location animalLoc=this.getLocation();
+            int animalRow=animalLoc.getRow();
+            int animalCol= animalLoc.getCol();
+            int absoluteYDistance=Math.abs(animalRow-r);
+            int absoluteXDistance=Math.abs(animalCol-col);
+
+            double distance= Math.sqrt(Math.pow(absoluteXDistance,2)+Math.pow(absoluteYDistance,2));
+            if (distance<min){
+                min=distance;
+                tempCoordinates[0]=r;
+                tempCoordinates[1]=col;
+                //System.out.println("col border");
+                //System.out.println("smallest distance from point "+r+":"+col +this+ "at location "+getLocation().getRow()+":"+getLocation().getCol()+"is : "+min );
+            }
+
+        }
+        return new double[][]{
+                tempCoordinates,
+                {min}
+        };
+    }
+
+
+
+
+
+
+    private void eatPrey(Animal predator, Object livingBeing){
+        LivingBeing creature= (LivingBeing) livingBeing;
+        System.out.println(predator + " ate " +creature);
+        creature.setDead();
+        predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
+
+        if(creature instanceof Animal){         // checks if animal is being eaten
+            infectPredatorAfterEating(predator,(Animal) creature);
+        }
 
                 /*
                 if (predator instanceof Jaguar || predator instanceof HarpyEagle){
@@ -199,12 +438,8 @@ public abstract class Animal extends LivingBeing
                     else {
                         //
                     }
-                }  
+                }
                 */
-                return where;
-            }
-        } 
-        return null;
     }
     
      public void infectNeighbouringAnimals(Animal infectedAnimal){
@@ -220,7 +455,7 @@ public abstract class Animal extends LivingBeing
                 if(!animal.isInfected()){           //should only infect those who are not already infected
                     animal.setInfectedToTrue();
                     animal.setStepInfected(jungle.getStep());
-                    System.out.println(animal + " has been infected through contact by "+infectedAnimal);
+                    //System.out.println(animal + " has been infected through contact by "+infectedAnimal);
                 }
 
             }

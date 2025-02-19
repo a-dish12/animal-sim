@@ -1,21 +1,18 @@
- import java.util.Collections;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Random;
-import java.util.Set;
+ import java.util.*;
 
-/**
- * Represent a rectangular grid of jungle positions.
- * Each position is able to store a single animal.
- * 
- * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
- * @version 2025.02.18
- */
+ /**
+  * Represent a rectangular grid of jungle positions.
+  * Each position is able to store a single animal.
+  *
+  * @author David J. Barnes, Michael Kölling, Yakshdevsing Boodhun and Melrin D'mello
+  * @version 2025.02.18
+  */
 public class Jungle
 {
     // A random number generator for providing random locations.
     private static final Random rand = Randomizer.getRandom();
+
+    private List<WaterBody> waterBodies;
     
     // The depth and width of the jungle.
     private int depth, width;
@@ -36,11 +33,12 @@ public class Jungle
      */
     public Jungle(int depth, int width)
     {
+        waterBodies= new ArrayList<>();
         this.depth = depth;
         this.width = width;
         jungle = new Object[depth][width];
         weather=Weather.SUNNY;  // initialise weather to sunny.
-         day=1;
+        day=1;
         hour=0;
         minute=0;
         step=0;
@@ -57,6 +55,15 @@ public class Jungle
             }
         }
     }
+
+    public void addWaterBody(WaterBody waterBody){
+            waterBodies.add(waterBody);
+    }
+
+    public List<WaterBody> getWaterBodies(){
+        return waterBodies;
+    }
+
     
      public void setDayAndTime(int step){
         if(step != 0){ // ensures default time stays in place rather than incrementing already
@@ -107,12 +114,28 @@ public class Jungle
         for (Weather w: weathers){
             if(rand.nextDouble()<= w.getProb()){
                 weather=w;
+                sunnyDuringTheDay(weathers);
+                break;
             }
+
         }
     }
     
     public Weather getWeather(){
         return weather;
+    }
+
+    /**
+     * this makes sure that it cannot be sunny before 6 am or after 6 pm
+     */
+    private void sunnyDuringTheDay(Set<Weather>weathers){
+        Random rand= new Random();
+        weathers.remove(Weather.SUNNY);
+        Weather[] validWeathers= weathers.toArray(new Weather[weathers.size()]);
+        if((getHour()<=6 || getHour()>=18)&& getWeather()==Weather.SUNNY){
+            weather=validWeathers[rand.nextInt(validWeathers.length)];
+            System.out.println("weather was sunny during odd hours so now it is correct");
+        }
     }
     
     /**
@@ -138,15 +161,15 @@ public class Jungle
     }
     
     /**
-     * Place an animal at the given location.
-     * If there is already an animal at the location it will
+     * Place a thing at the given location.
+     * If there is already a thing the location it will
      * be lost.
-     * @param animal The animal to be placed.
-     * @param location Where to place the animal.
+     * @param thing The thing to be placed.
+     * @param location Where to place the thing.
      */
-    public void place(Object animal, Location location)
+    public void place(Object thing, Location location)
     {
-        jungle[location.getRow()][location.getCol()] = animal;
+        jungle[location.getRow()][location.getCol()] = thing;
     }
     
     /**

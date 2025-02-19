@@ -44,11 +44,12 @@ public class SimulatorView extends JFrame
         stats = new JungleStats();
         colors = new LinkedHashMap<>();
         setColor(Sloth.class, Color.orange);
-        setColor(HarpyEagle.class, Color.blue);
+        setColor(HarpyEagle.class, Color.darkGray);
         setColor(Jaguar.class,Color.red);
         setColor(Capybara.class,Color.magenta);
         setColor(Monkey.class,Color.yellow);
         setColor(Plant.class,Color.green);
+        setColor(Water.class,Color.CYAN);
         
         setTitle("Jungle Simulation");
         stepLabel = new JLabel(STEP_PREFIX, JLabel.CENTER); // can be deleted

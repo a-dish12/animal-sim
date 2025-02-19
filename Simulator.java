@@ -27,7 +27,8 @@ public class Simulator
     private int step;
     // A graphical view of the simulation.
     private SimulatorView view;
-    
+
+
     /**
      * Construct a simulation jungle with default size.
      */
@@ -151,15 +152,17 @@ public class Simulator
      */
     private void populate()
     {
+
+        createWaterBodies();
         Random rand = Randomizer.getRandom();
         jungle.clear();
+        createWaterBodies();
         for(int row = 0; row < jungle.getDepth(); row++) {
             for(int col = 0; col < jungle.getWidth(); col++) {
                 for(Class<? extends LivingBeing> livingBeingClass: LivingBeingRegistry.getLivingBeingClass()){
                     try{
                         double probability = (double) livingBeingClass.getMethod("getCreationProbability").invoke(null);
-                        if (rand.nextDouble()<= probability){
-
+                        if (rand.nextDouble()<= probability && jungle.getObjectAt(row,col)==null){
                             Location location = new Location(row,col);
                             Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class);
                             LivingBeing livingBeing = constructor.newInstance(true,jungle,location);
@@ -175,6 +178,22 @@ public class Simulator
                 }
             }
         }
+    }
+
+    private void createWaterBodies(){
+        Random rand = Randomizer.getRandom();
+        int[] r={0,5};
+        int[] c= {0,4};
+
+        WaterBody waterBody1= new WaterBody(r,c);
+        for(int row=r[0];row<r[1];row++){
+            for(int col=c[0]; col<c[1];col++){
+                Location loc= new Location(row,col);
+                Water w= new Water(row,col);
+                jungle.place(w,loc);
+            }
+        }
+        jungle.addWaterBody(waterBody1);
     }
     
      /**

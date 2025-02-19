@@ -85,7 +85,7 @@ public class Capybara extends Animal
     {
         incrementAge();
         incrementHunger();
-        
+        dehydrate();
         if(isAlive()){
 
             checkIfInfected();
@@ -101,34 +101,17 @@ public class Capybara extends Animal
     }
 
 
-    /**
-     * helper function for act, checks if capybara is infected
-     * or cured
-     */
-    private void checkIfInfected(){
-        if(isInfected()){          // animal infected
-
-            infectNeighbouringAnimals(this);
-            if(getJungle().getStep()-getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
-                // animal is not yet cured
-                System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
-            }else{                      // animal is now cured
-                setInfectedToFalse();
-            }
-        }
-    }
 
     /**
      * helper function for act, checks if capybara should eat
      * will call disperse seeds if the capybara ate the plant
      */
     private void checkIfShouldEat(List<LivingBeing> newCapybarasAndPlants){
-        Location newLocation;
+       boolean atePlant;
         if (isEatingTime(getJungle().getHour()) && isHungry()){
             //System.out.println("food level is : "+foodLevel);
-            newLocation = findFood(this);  // Move towards a source of food if found.
-            if (newLocation!=null){
-                setLocation(newLocation);
+            atePlant = findFood(this);  // Move towards a source of food if found.
+            if (atePlant){
                 disperseSeeds(newCapybarasAndPlants);
             }
 

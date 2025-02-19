@@ -69,17 +69,15 @@ public class HarpyEagle extends Animal
     
     /**
      * This is what the Harpy Eagle does most of the time: it hunts for
-     * rabbits. In the process, it might breed, die of hunger,
+     * preys. In the process, it might breed, die of hunger,
      * or die of old age.
-     * Harpy eagles either hunt(only time they move) or rest
-     * @param jungle The jungle currently occupied.
-     * @param newHarpy Eagles A list to return newly born Harpy Eagles.
+     * @param newHarpyEagles A list to return newly born Harpy Eagles.
      */
      public void act(List<LivingBeing> newHarpyEagles)
     {
         incrementAge();
         incrementHunger();
-        
+        dehydrate();
         
         if(isAlive()) {
 
@@ -88,26 +86,13 @@ public class HarpyEagle extends Animal
                 attemptToMate(getLocation(),this,newHarpyEagles);
 
                 checkIfShouldEat();
+
+                checkIfCanMove();
             }
         }
     }
 
-    /**
-     * helper function for act, checks if harpy eagle is infected
-     * or cured
-     */
-    private void checkIfInfected(){
-        if(isInfected()){          // animal infected
 
-            infectNeighbouringAnimals(this);
-            if(getJungle().getStep()-getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
-                // animal is not yet cured
-                System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
-            }else{                      // animal is now cured
-                setInfectedToFalse();
-            }
-        }
-    }
 
     /**
      * helper function for act, checks if harpy eagle should eat
@@ -115,16 +100,9 @@ public class HarpyEagle extends Animal
      * will only move to eat
      */
     private void checkIfShouldEat(){
-        Location newLocation;
         if (isEatingTime(getJungle().getHour()) && isHungry()){
             //System.out.println("food level is : "+foodLevel);
-            newLocation = findFood(this);  // Move towards a source of food if found.
-            if (newLocation!=null){
-                setLocation(newLocation);
-                //System.out.println("Jaguar ate");
-            }else{
-                checkIfCanMove();
-            }
+            findFood(this);  // Move towards a source of food if found.
         }
     }
 
@@ -133,7 +111,7 @@ public class HarpyEagle extends Animal
      */
     private void checkIfCanMove(){
         Location newLocation;
-        newLocation = getJungle().freeAdjacentLocation(getLocation());       // move to a new location irrespective of whether food was found
+        newLocation = getJungle().freeAdjacentLocation(getLocation());       // move to a new location
         if(newLocation!=null){
             setLocation(newLocation);
         }else{

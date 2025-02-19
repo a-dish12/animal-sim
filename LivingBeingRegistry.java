@@ -9,7 +9,7 @@ import java.util.List;
 public class LivingBeingRegistry
 {
     //list of living being classes
-    private static final List<Class<? extends LivingBeing>>LIVING_BEING_CLASSES=List.of(Capybara.class,Plant.class,Jaguar.class,Monkey.class,Sloth.class,HarpyEagle.class);
+    private static final List<Class<? extends LivingBeing>>LIVING_BEING_CLASSES=List.of(Plant.class,Jaguar.class,Sloth.class);
     /**
      * return list of all animal classes
      */
