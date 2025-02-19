@@ -80,7 +80,7 @@ public class Plant extends LivingBeing
 
             if(getWaterLevel()>0&&isEatingTime(currentJungle.getHour())){       // check if water and sun available
                 if(getFoodLevel()<(0.45*MAX_FOOD_LEVEL)){
-                    setFoodLevel(20);                      // increment food level
+                    setFoodLevel(MAX_FOOD_LEVEL);                      // increment food level
                     //System.out.println("incrementing food level for "+this);
                 }
             }
