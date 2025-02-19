@@ -93,7 +93,7 @@ public class Jaguar extends Animal
                             System.out.println(this+" found water at "+nextLocation.getRow()+":"+nextLocation.getCol());
                             System.out.println("water level was "+getWaterLevel());
                             increaseWaterLevel();
-                            resetNearestWaterCoordinates();
+                            resetNearestWaterCoordinates();         // when the animal gets thirsty again, find new nearestWaterBodyCoordinates
                     }else{
                         setLocation(nextLocation);
                         System.out.println(this +"moved to "+nextLocation.getRow()+":"+nextLocation.getCol()+"for water");

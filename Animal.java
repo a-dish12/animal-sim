@@ -266,6 +266,14 @@ public abstract class Animal extends LivingBeing
         return getWaterLevel()<0.5*MAX_WATER_LEVEL;
     }
 
+    /**
+     * this method checks if there is water nearby, else
+     * calculates the nearestWaterCoordinate
+     * then calculates the distance between every
+     * free adjacent location to the water body (nearestWaterCoordinate)
+     * finds the least distance and then returns that location to the concrete animal classes
+     * @return
+     */
     public Location findWater(){
         Location nextLocation=null;
 
@@ -366,6 +374,16 @@ public abstract class Animal extends LivingBeing
         setNearestWaterCoordinates(coordinates);
     }
 
+    /**
+     * checks top and bottom border of the waterbody
+     * for the nearest coordinate to the animal
+     * return the min distance and the coordinate for further processing
+     * in findNearestWaterBodyCoordinates()
+     * @param row
+     * @param col
+     * @param min
+     * @return
+     */
     private double[][] checkRowBorder(int row, int col,double min){
             double[] tempCoordinates=new double[]{-1,-1};
             for(int c=0;c<=col;c++){
@@ -390,6 +408,17 @@ public abstract class Animal extends LivingBeing
                     {min}
             };
     }
+
+    /**
+     * checks left and right column border of the waterbody
+     * for the nearest coordinate to the animal
+     * return the min distance and the coordinate for further processing
+     * in findNearestWaterBodyCoordinates()
+     * @param row
+     * @param col
+     * @param min
+     * @return
+     */
     private double[][] checkColBorder(int row,int col, double min){
         double[] tempCoordinates=new double[]{-1,-1};
         for(int r=0;r<=row;r++){
@@ -416,10 +445,12 @@ public abstract class Animal extends LivingBeing
     }
 
 
-
-
-
-
+    /**
+     * helper function for the find food method, handles
+     * the eating and setting the prey dead
+     * @param predator
+     * @param livingBeing
+     */
     private void eatPrey(Animal predator, Object livingBeing){
         LivingBeing creature= (LivingBeing) livingBeing;
         System.out.println(predator + " ate " +creature);
