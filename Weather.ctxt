@@ -1,0 +1,12 @@
+#BlueJ class context
+comment0.target=Weather
+comment0.text=\n\ Stores\ the\ different\ kind\ of\ weathers\ and\ the\ likelihood\ of\ each\ happening,\n\ the\ weather\ will\ not\ change\ until\ some\ constant\ number\ of\ steps.\n\n\ @author\ Yakshdevsing\ Boodhun\ and\ Melrin\ D'mello\n\ @version\ 2025.02.18\n
+comment1.params=prob
+comment1.target=Weather(double)
+comment2.params=
+comment2.target=double\ getProb()
+comment2.text=\n\ returns\ probability\ of\ getting\ each\ weather\n
+comment3.params=
+comment3.target=java.util.Set\ getWeathers()
+comment3.text=\n\ returns\ a\ set\ containing\ all\ weather\n
+numComments=4

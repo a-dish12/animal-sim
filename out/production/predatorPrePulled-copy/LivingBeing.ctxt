@@ -1,0 +1,26 @@
+#BlueJ class context
+comment0.target=LivingBeing
+comment0.text=\n\ A\ model\ to\ represent\ any\ living\ being\ in\ the\ jungle\ (both\ animals\ and\ plants),\n\ also\ stores\ any\ shared\ attributes\ and\ methods.\n\n\ @author\ David\ J.\ Barnes,\ Michael\ K\u00F6lling,\ Yakshdevsing\ Boodhun\ and\ Melrin\ D'mello\n\ @version\ 2025.02.18\n
+comment1.params=jungle\ location
+comment1.target=LivingBeing(Jungle,\ Location)
+comment1.text=\n\ Constructor\ for\ objects\ of\ class\ LivingBeing\n
+comment2.params=newLivingBeings
+comment2.target=void\ act(java.util.List)
+comment3.params=foodValue
+comment3.target=void\ setFoodLevel(int)
+comment4.params=
+comment4.target=void\ setDead()
+comment4.text=\n\ Indicate\ that\ the\ living\ being\ is\ no\ longer\ alive.\n\ It\ is\ removed\ from\ the\ jungle.\n
+comment5.params=
+comment5.target=Location\ getLocation()
+comment5.text=\n\ Return\ the\ living\ being's\ location.\n\ @return\ The\ living\ being's\ location.\n
+comment6.params=newLocation
+comment6.target=void\ setLocation(Location)
+comment6.text=\n\ Place\ the\ living\ being\ at\ the\ new\ location\ in\ the\ given\ jungle.\n\ @param\ newLocation\ The\ living\ being's\ new\ location.\n
+comment7.params=
+comment7.target=Jungle\ getJungle()
+comment7.text=\n\ Return\ the\ living\ being's\ jungle.\n\ @return\ The\ living\ being's\ jungle.\n
+comment8.params=
+comment8.target=boolean\ isAlive()
+comment8.text=\n\ Check\ whether\ the\ animal\ is\ alive\ or\ not.\n\ @return\ true\ if\ the\ animal\ is\ still\ alive.\n
+numComments=9
