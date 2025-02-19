@@ -84,21 +84,16 @@ public class Jaguar extends Animal
 
             if(isAlive()){
                 attemptToMate(getLocation(),this,newJaguars);
-
                 checkIfShouldEat();
                 if(isThirsty()){            // move towards water only
-                    System.out.println(this+" is thirsty, water level is "+getWaterLevel()+" location is "+ getLocation().getRow()+":"+getLocation().getCol());
+
                     Location nextLocation=findWater();
                     if(getJungle().getObjectAt(nextLocation)instanceof Water){  // water in adjacent cells
-                            System.out.println(this+" found water at "+nextLocation.getRow()+":"+nextLocation.getCol());
-                            System.out.println("water level was "+getWaterLevel());
                             increaseWaterLevel();
                             resetNearestWaterCoordinates();         // when the animal gets thirsty again, find new nearestWaterBodyCoordinates
                     }else{
                         setLocation(nextLocation);
-                        System.out.println(this +"moved to "+nextLocation.getRow()+":"+nextLocation.getCol()+"for water");
                     }
-
                 }else{
                     checkIfCanMove();
                 }
@@ -127,7 +122,6 @@ public class Jaguar extends Animal
             setLocation(newLocation);
         }else{
             setDead();  //overcrowding
-            //System.out.println("died overcrowded");
         }
     }
     /**
@@ -145,7 +139,7 @@ public class Jaguar extends Animal
         age++;
         if(age > MAX_AGE) {
             setDead();
-            System.out.println(this+" died of old age");
+
         }
     }
     
@@ -157,7 +151,7 @@ public class Jaguar extends Animal
         foodLevel--;
         if(foodLevel <= 0) {
             setDead();
-            System.out.println(this+" died of hunger");
+
         }
     }
     
@@ -172,7 +166,7 @@ public class Jaguar extends Animal
      */
      public boolean giveBirth(List<LivingBeing> newJaguars)
     {
-        // New jaguares are born into adjacent locations.
+        // New jaguars are born into adjacent locations.
         // Get a list of adjacent free locations.
         Jungle jungle = getJungle();
         List<Location> free = jungle.getFreeAdjacentLocations(getLocation());
@@ -180,7 +174,6 @@ public class Jaguar extends Animal
         for(int b = 0; b < births && !free.isEmpty(); b++) {
             Location loc = free.remove(0);
             Jaguar young = new Jaguar(false, jungle, loc);
-            //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newJaguars.add(young);
         }
         return births>0;
@@ -188,9 +181,6 @@ public class Jaguar extends Animal
     
     private boolean isEatingTime(int hour){
         return (hour>=6 && hour<=13);
-            //System.out.println("eating time for jaguars");
-
-
     }
     
     /**
@@ -202,10 +192,7 @@ public class Jaguar extends Animal
     {
         int births = 0;
         if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            //System.out.println("breeding will happen");
             births = rand.nextInt(MAX_LITTER_SIZE) + 1;
-        }else{
-            //System.out.println("no breeding will happen");
         }
         return births;
     }

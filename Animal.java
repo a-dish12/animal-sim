@@ -281,7 +281,6 @@ public abstract class Animal extends LivingBeing
         for(Location loc:adjacent){
             if(getJungle().getObjectAt(loc) !=null){          // found water
                 if(getJungle().getObjectAt(loc) instanceof Water){
-                    System.out.println("found water for "+this +", water at "+loc.getRow()+":"+loc.getCol());
                     return loc;
                 }
             }
@@ -327,7 +326,7 @@ public abstract class Animal extends LivingBeing
         for(WaterBody w: waterBodies){
             int row =w.getRows()[0];       //checks first row
             int col=w.getCols()[1];
-            //System.out.println("current water body being checked is "+w);
+
 
 
             // Update min and coordinates using checkRowBorder
@@ -335,7 +334,7 @@ public abstract class Animal extends LivingBeing
             if(result[1][0]<min){
                 min = result[1][0];  // Update min with the new value returned from checkRowBorder
                 coordinates =  result[0];  // Update coordinates
-                //System.out.println("minimum distance from top row "+result[1][0] +"coordinates :"+coordinates[0]+":"+coordinates[1]);
+
             }
 
 
@@ -344,7 +343,7 @@ public abstract class Animal extends LivingBeing
             if(result[1][0]<min){
                 min = result[1][0];
                 coordinates = result[0];
-                //System.out.println("minimum distance from bottom row "+result[1][0]+"coordinates :"+coordinates[0]+":"+coordinates[1]);
+
             }
 
 
@@ -353,7 +352,7 @@ public abstract class Animal extends LivingBeing
             if(result[1][0]<min){
                 min = result[1][0];
                 coordinates = result[0];
-                //System.out.println("minimum distance from left col "+result[1][0]+"coordinates :"+coordinates[0]+":"+coordinates[1]);
+
             }
 
 
@@ -362,15 +361,12 @@ public abstract class Animal extends LivingBeing
             if(result[1][0]<min){
                 min = result[1][0];
                 coordinates = result[0];
-                //System.out.println("minimum distance from right col "+result[1][0]+"coordinates :"+coordinates[0]+":"+coordinates[1]);
+
             }
 
 
 
         }
-        //System.out.println("Closest coordinates "+ this +" location" +this.getLocation().getRow()+":"+this.getLocation().getCol()+" closest coordinates: " + coordinates[0] + ", " + coordinates[1] + ")");
-        //System.out.println("Minimum distance: " + min);
-
         setNearestWaterCoordinates(coordinates);
     }
 
@@ -399,8 +395,6 @@ public abstract class Animal extends LivingBeing
                     min=distance;
                     tempCoordinates[0]=row;
                     tempCoordinates[1]=c;
-                    //System.out.println("row border");
-                    //System.out.println("smallest distance from point "+row+":"+c + this +"at location "+getLocation().getRow()+":"+getLocation().getCol()+"is : "+min );
                 }
             }
             return new double[][]{
@@ -433,8 +427,6 @@ public abstract class Animal extends LivingBeing
                 min=distance;
                 tempCoordinates[0]=r;
                 tempCoordinates[1]=col;
-                //System.out.println("col border");
-                //System.out.println("smallest distance from point "+r+":"+col +this+ "at location "+getLocation().getRow()+":"+getLocation().getCol()+"is : "+min );
             }
 
         }
@@ -453,7 +445,6 @@ public abstract class Animal extends LivingBeing
      */
     private void eatPrey(Animal predator, Object livingBeing){
         LivingBeing creature= (LivingBeing) livingBeing;
-        System.out.println(predator + " ate " +creature);
         creature.setDead();
         predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
 
@@ -486,7 +477,6 @@ public abstract class Animal extends LivingBeing
                 if(!animal.isInfected()){           //should only infect those who are not already infected
                     animal.setInfectedToTrue();
                     animal.setStepInfected(jungle.getStep());
-                    //System.out.println(animal + " has been infected through contact by "+infectedAnimal);
                 }
 
             }
@@ -503,7 +493,6 @@ public abstract class Animal extends LivingBeing
     public void infectPredatorAfterEating(Animal predator,Animal creature){
         if (creature.isInfected()){          // see if disease can be spread to predator
             if (rand.nextDouble()<=INFECTION_PROB_WHEN_CONSUMING){
-                System.out.println("predator "+ predator+" will be infected after consuming infected prey "+creature);
                 predator.setInfectedToTrue();                 // predator infected
                 predator.setStepInfected(predator.getJungle().getStep());
             }
@@ -529,10 +518,7 @@ public abstract class Animal extends LivingBeing
                 if(animalToMate.getClass()==object.getClass()){             //check to see if same species
                     Animal animalObject=(Animal) object;
                     if(!animalToMate.getGender().equals(animalObject.getGender())){         //checks to see if opposite gender
-                        if(checkCanConceive(animalToMate,animalObject,newLivingBeings)){        // check if female can conceive or not
-                            //System.out.println("first"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalToMate.getLocation().getRow()+ ","+animalToMate.getLocation().getCol());
-                            //System.out.println("second"+ animalObject.getClass().getSimpleName()+"Mate location is "+ animalObject.getLocation().getRow()+ ","+animalObject.getLocation().getCol());
-                        }
+                        checkCanConceive(animalToMate,animalObject,newLivingBeings);       // check if female can conceive or not
                     }
                 }
             }
@@ -548,7 +534,7 @@ public abstract class Animal extends LivingBeing
      * @param newLivingBeings
      * @return whether the female conceived or not
      */
-    private boolean checkCanConceive(Animal mateOne,Animal mateTwo,List<LivingBeing>newLivingBeings){
+    private void checkCanConceive(Animal mateOne,Animal mateTwo,List<LivingBeing>newLivingBeings){
         Animal female;
         if (mateOne.getGender().equals("FEMALE")){      // finds which one is a female
             female=mateOne;
@@ -559,22 +545,14 @@ public abstract class Animal extends LivingBeing
         if(female.conceiveStatus()){        // can conceive?
             if (female.giveBirth(newLivingBeings)){     //if the female gave birth, cannot conceive for some time
                 female.setConceiveToFalse();
-                //System.out.println(female+"just gave birth, so cannot conceive for some time");
-                //System.out.println("location of this animal is "+ female.getLocation().getRow()+":"+female.getLocation().getCol());
                 female.setStepConceived(female.getJungle().getStep()); // keep track of step when animal gave birth
-                //System.out.println("step conceived: "+female.getStepConceived());
-                return true;
             }
         }else{
-            if((female.getJungle().getStep()-getStepConceived())<INTER_BIRTH_INTERVAL){     // check if interBirthInterval has elapsed
-                //System.out.println("female" + female+" cannot conceive, step conceived: "+ female.getStepConceived()+" currentStep "+female.getField().getStep());
+            if((female.getJungle().getStep()-getStepConceived())>=INTER_BIRTH_INTERVAL){     // check if interBirthInterval has elapsed
+                female.setConceiveToTrue();     // elapsed, so can conceive again
             }
-            else{
-                //System.out.println("interBirthInterval elapsed for "+ female);
-                female.setConceiveToTrue();         // animal can conceive again but not this step
-            }
+
         }
-        return false;
     }
     
 
