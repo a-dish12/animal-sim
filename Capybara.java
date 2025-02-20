@@ -86,15 +86,31 @@ public class Capybara extends Animal
         incrementAge();
         incrementHunger();
         dehydrate();
-        if(isAlive()){
 
+
+        if(isAlive()) {
             checkIfInfected();
             if(isAlive()){
                 attemptToMate(getLocation(),this,newCapybarasAndPlants);
-
                 checkIfShouldEat(newCapybarasAndPlants);
+                if(isThirsty()){            // move towards water only
 
-                checkIfCanMove();
+                    Location nextLocation=findWater();
+                    if(nextLocation==null){
+                        setDead();
+                        return;
+                    }else{
+                        if(getJungle().getObjectAt(nextLocation)instanceof Water){  // water in adjacent cells
+                            increaseWaterLevel();
+                            resetNearestWaterCoordinates();         // when the animal gets thirsty again, find new nearestWaterBodyCoordinates
+                        }else{
+                            setLocation(nextLocation);              // if water not found, go towards the water body coordinate
+                        }
+                    }
+
+                }else{
+                    checkIfCanMove();
+                }
             }
 
         }
@@ -109,7 +125,6 @@ public class Capybara extends Animal
     private void checkIfShouldEat(List<LivingBeing> newCapybarasAndPlants){
        boolean atePlant;
         if (isEatingTime(getJungle().getHour()) && isHungry()){
-            //System.out.println("food level is : "+foodLevel);
             atePlant = findFood(this);  // Move towards a source of food if found.
             if (atePlant){
                 disperseSeeds(newCapybarasAndPlants);
@@ -128,7 +143,6 @@ public class Capybara extends Animal
             setLocation(newLocation);
         }else{
             setDead();  //overcrowding
-            //System.out.println("died overcrowded");
         }
     }
     
@@ -175,7 +189,7 @@ public class Capybara extends Animal
         foodLevel--;
         if(foodLevel <= 0) {
             setDead();
-            //System.out.println("died of hunger");
+
         }
     }
     
@@ -196,7 +210,6 @@ public class Capybara extends Animal
         age++;
         if(age > MAX_AGE) {
             setDead();
-            //System.out.println("died of old age");
         }
     }
     
@@ -215,7 +228,6 @@ public class Capybara extends Animal
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
             Capybara young = new Capybara(false, jungle, loc);
-            //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newCapybaras.add(young);
         }
         return births>0;
@@ -230,10 +242,7 @@ public class Capybara extends Animal
     {
         int births = 0;
         if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            //System.out.println("breeding will happen");
             births = rand.nextInt(MAX_LITTER_SIZE) + 1;
-        }else{
-            //System.out.println("no breeding will happen");
         }
         return births;
     }

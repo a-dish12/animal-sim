@@ -1,9 +1,9 @@
 
 /**
- * Write a description of class Water here.
+ * represents each cell of water in the simulation
  *
- * @author (your name)
- * @version (a version number or a date)
+ * @author Yakshdevsing Boodhun and Melrin D'mello
+ * @version 2025.02.18
  */
 public class Water
 {

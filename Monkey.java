@@ -13,13 +13,13 @@ public class Monkey extends Animal
     // Characteristics shared by all monkeys (class variables).
     private static final double CREATION_PROBABILITY = 0.08;
     // The age at which a monkey can start to breed.
-    private static final int BREEDING_AGE = 5;
+    private static final int BREEDING_AGE = 7;
     // The age to which a monkey can live.
-    private static final int MAX_AGE = 60;
+    private static final int MAX_AGE = 20;
     // The likelihood of a monkey breeding.
-    private static final double BREEDING_PROBABILITY = 0.5;
+    private static final double BREEDING_PROBABILITY = 0.3;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 7;
+    private static final int MAX_LITTER_SIZE = 4;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     
@@ -76,16 +76,33 @@ public class Monkey extends Animal
         incrementAge();
         incrementHunger();
         dehydrate();
+
+
+
         if(isAlive()) {
             checkIfInfected();
-
-            if (isAlive()){
+            if(isAlive()){
                 attemptToMate(getLocation(),this,newMonkeysAndPlants);
-
-
                 checkIfShouldEat(newMonkeysAndPlants);
 
-                checkIfCanMove();
+                if(isThirsty()){            // move towards water only
+
+                    Location nextLocation=findWater();
+                    if(nextLocation==null){
+                        setDead();
+                    }else{
+                        if(getJungle().getObjectAt(nextLocation)instanceof Water){  // water in adjacent cells
+                            increaseWaterLevel();
+                            resetNearestWaterCoordinates();         // when the animal gets thirsty again, find new nearestWaterBodyCoordinates
+                        }else{
+                            setLocation(nextLocation);              // if water not found, go towards the water body coordinate
+                        }
+                    }
+
+                }else{
+                    checkIfCanMove();
+                }
+
             }
 
         }
@@ -101,7 +118,6 @@ public class Monkey extends Animal
     private void checkIfShouldEat(List<LivingBeing> newMonkeysAndPlants){
         boolean atePlant;
         if (isEatingTime(getJungle().getHour()) && isHungry()){
-            //System.out.println("food level is : "+foodLevel);
             atePlant=findFood(this);  // Move towards a source of food if found.
             if (atePlant){
                 disperseSeeds(newMonkeysAndPlants);
@@ -119,7 +135,6 @@ public class Monkey extends Animal
             setLocation(newLocation);
         }else{
             setDead();  //overcrowding
-            //System.out.println("died overcrowded");
         }
     }
     
@@ -131,7 +146,6 @@ public class Monkey extends Animal
             for (int s=0; s<newSeeds && free.size()>0;s++){
                 Location loc= free.remove(0);
                 Plant plant= new Plant(false,jungle,loc);
-                //System.out.println("new plant added by monkey");
                 newPlants.add(plant);
             }
         }
@@ -164,7 +178,6 @@ public class Monkey extends Animal
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
             Monkey young = new Monkey(false, jungle, loc);
-            //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newmonkeys.add(young);
         }
         return births>0;
@@ -189,7 +202,7 @@ public class Monkey extends Animal
     }
     
     private boolean isEatingTime(int hour){
-        return true;
+        return ((hour>=6&&hour<=12)||(hour>=18 && hour<=21));
     }
         
     /**
@@ -201,7 +214,6 @@ public class Monkey extends Animal
     {
         int births = 0;
         if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            //System.out.println("breeding will happen");
             births = rand.nextInt(MAX_LITTER_SIZE) + 1;
         }else{
             //System.out.println("no breeding will happen");

@@ -16,13 +16,13 @@ public class HarpyEagle extends Animal
     // The probability of creating a harpy eagle in a cell on the grid when populating.
     private static final double CREATION_PROBABILITY = 0.05;
     // The age at which a harpy eagle can start to breed.
-    private static final int BREEDING_AGE =13;
+    private static final int BREEDING_AGE =10;
     // The age to which a harpy eagle can live.
     private static final int MAX_AGE = 27;
     // The likelihood of a harpy eagle breeding.
     private static final double BREEDING_PROBABILITY = 0.3;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 2;
+    private static final int MAX_LITTER_SIZE = 3;
     // A shared random number generator to control breeding.
     private static final Random rand = Randomizer.getRandom();
     // The maximum food value a harpy eagle can attain from eating.
@@ -78,18 +78,37 @@ public class HarpyEagle extends Animal
         incrementAge();
         incrementHunger();
         dehydrate();
-        
-        if(isAlive()) {
 
+        if(isAlive()) {
             checkIfInfected();
             if(isAlive()){
                 attemptToMate(getLocation(),this,newHarpyEagles);
-
                 checkIfShouldEat();
+                if(isThirsty()){            // move towards water only
 
-                checkIfCanMove();
+                    Location nextLocation=findWater();
+                    if(nextLocation==null){
+                        setDead();
+                        return;
+                    }else{
+                        if(getJungle().getObjectAt(nextLocation)instanceof Water){  // water in adjacent cells
+                            increaseWaterLevel();
+                            resetNearestWaterCoordinates();         // when the animal gets thirsty again, find new nearestWaterBodyCoordinates
+                        }else{
+                            setLocation(nextLocation);              // if water not found, go towards the water body coordinate
+                        }
+                    }
+
+                }else{
+                    checkIfCanMove();
+                }
+
             }
+
         }
+
+
+
     }
 
 
@@ -101,7 +120,6 @@ public class HarpyEagle extends Animal
      */
     private void checkIfShouldEat(){
         if (isEatingTime(getJungle().getHour()) && isHungry()){
-            //System.out.println("food level is : "+foodLevel);
             findFood(this);  // Move towards a source of food if found.
         }
     }
@@ -116,7 +134,6 @@ public class HarpyEagle extends Animal
             setLocation(newLocation);
         }else{
             setDead();  //overcrowding
-            //System.out.println("died overcrowded");
         }
     }
     
@@ -174,7 +191,6 @@ public class HarpyEagle extends Animal
         for(int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
             HarpyEagle young = new HarpyEagle(false, jungle, loc);
-            //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newHarpyEagles.add(young);
         }
         return births>0;
@@ -189,10 +205,7 @@ public class HarpyEagle extends Animal
     {
         int births = 0;
         if(canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            //System.out.println("breeding will happen");
             births = rand.nextInt(MAX_LITTER_SIZE) + 1;
-        }else{
-            //System.out.println("no breeding will happen");
         }
         return births;
     }

@@ -74,7 +74,6 @@ public class Sloth extends Animal {
         foodLevel--;
         if (foodLevel <= 0) {
             setDead();
-            //System.out.println("died of hunger");
         }
     }
 
@@ -94,21 +93,34 @@ public class Sloth extends Animal {
      * @param newsloths A list to return newly born sloths.
      */
     public void act(List<LivingBeing> newSlothsAndPlants) {
-        //System.out.println("sloth food level: "+ foodLevel);
         incrementAge();
         incrementHunger();
         dehydrate();
-        if (isAlive()) {
 
+        if(isAlive()) {
             checkIfInfected();
-
-            if (isAlive()) {
-
-                attemptToMate(getLocation(), this, newSlothsAndPlants);
-
+            if(isAlive()){
+                attemptToMate(getLocation(),this,newSlothsAndPlants);
                 checkIfShouldEat(newSlothsAndPlants);
+                if(isThirsty()){            // move towards water only
 
-                checkIfCanMove();
+                    Location nextLocation=findWater();
+                    if(nextLocation==null){
+                        setDead();
+                        return;
+                    }else{
+                        if(getJungle().getObjectAt(nextLocation)instanceof Water){  // water in adjacent cells
+                            increaseWaterLevel();
+                            resetNearestWaterCoordinates();         // when the animal gets thirsty again, find new nearestWaterBodyCoordinates
+                        }else{
+                            setLocation(nextLocation);              // if water not found, go towards the water body coordinate
+                        }
+                    }
+
+                }else{
+                    checkIfCanMove();
+                }
+
             }
 
         }
@@ -122,7 +134,6 @@ public class Sloth extends Animal {
     private void checkIfShouldEat(List<LivingBeing> newMonkeysAndPlants) {
         boolean atePlant;
         if (isEatingTime(getJungle().getHour()) && isHungry()) {
-            //System.out.println("food level is : "+foodLevel);
             atePlant = findFood(this);  // Move towards a source of food if found.
             if (atePlant) {
                 disperseSeeds(newMonkeysAndPlants);
@@ -140,7 +151,6 @@ public class Sloth extends Animal {
             setLocation(newLocation);
         } else {
             setDead();  //overcrowding
-            //System.out.println("died overcrowded");
         }
     }
 
@@ -175,7 +185,6 @@ public class Sloth extends Animal {
             for (int s = 0; s < newSeeds && !free.isEmpty(); s++) {
                 Location loc = free.remove(0);
                 Plant plant = new Plant(false, jungle, loc);
-                System.out.println("new plant added (dispersed), location : " + loc.getRow() + ":" + loc.getCol() + "slot that dispersed: " + this.getLocation().getRow() + ":" + this.getLocation().getCol());
                 newSlothsAndPlants.add(plant);
             }
         }
@@ -189,7 +198,6 @@ public class Sloth extends Animal {
         age++;
         if (age > MAX_AGE) {
             setDead();
-            //System.out.println("sloth died old age");
         }
     }
 
@@ -208,7 +216,6 @@ public class Sloth extends Animal {
         for (int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
             Sloth young = new Sloth(false, jungle, loc);
-            //System.out.println("new " +this.getClass().getSimpleName()+"born in location "+ loc.getRow() + " "+loc.getCol());
             newsloths.add(young);
         }
         return births > 0;
@@ -223,10 +230,7 @@ public class Sloth extends Animal {
     private int breed() {
         int births = 0;
         if (canBreed() && rand.nextDouble() <= BREEDING_PROBABILITY) {
-            //System.out.println("breeding will happen");
             births = rand.nextInt(MAX_LITTER_SIZE) + 1;
-        } else {
-            //System.out.println("no breeding will happen");
         }
         return births;
     }

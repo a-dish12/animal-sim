@@ -63,6 +63,7 @@ public class Simulator
         
         // Setup a valid starting point.
         reset();
+
     }
     
     /**
@@ -96,7 +97,7 @@ public class Simulator
     {
         step++;
         jungle.setStep(step);
-        //System.out.println(step);
+        System.out.println(step);
         
 
         if(step %3==0){
@@ -140,6 +141,7 @@ public class Simulator
     public void reset()
     {
         step = 0;
+        jungle.setDayAndTime(step);
         livingBeings.clear();
         populate();
         
@@ -167,8 +169,6 @@ public class Simulator
                             Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class);
                             LivingBeing livingBeing = constructor.newInstance(true,jungle,location);
                             livingBeings.add(livingBeing);
-                            System.out.println(livingBeing+" added to field");
-
                             infectAnimalWhenPopulating(livingBeing);    // checks if animal, then may or may not infect it
                             break;
                         }
@@ -182,8 +182,9 @@ public class Simulator
 
     private void createWaterBodies(){
         Random rand = Randomizer.getRandom();
-        int[] r={0,5};
-        int[] c= {0,4};
+        int[] r={0,80};
+        int[] c= {0,60};
+
 
         WaterBody waterBody1= new WaterBody(r,c);
         for(int row=r[0];row<r[1];row++){
@@ -194,6 +195,19 @@ public class Simulator
             }
         }
         jungle.addWaterBody(waterBody1);
+
+        r=new int[]{90,120};
+        c=new int[]{100,120};
+
+        WaterBody waterBody2= new WaterBody(r,c);
+        for(int row=r[0];row<r[1];row++){
+            for(int col=c[0]; col<c[1];col++){
+                Location loc= new Location(row,col);
+                Water w= new Water(row,col);
+                jungle.place(w,loc);
+            }
+        }
+        jungle.addWaterBody(waterBody2);
     }
     
      /**
@@ -207,7 +221,6 @@ public class Simulator
         if(livingBeing instanceof Animal){
             Animal animal=(Animal) livingBeing;
             if(rand.nextDouble()<=Animal.getInfectionProbAtBirth()){
-                System.out.println(animal +" will be infected");
                 animal.setInfectedToTrue();
                 animal.setStepInfected(animal.getJungle().getStep());
             }

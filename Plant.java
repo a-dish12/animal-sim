@@ -16,7 +16,7 @@ public class Plant extends LivingBeing
     //max age of plant
     private static final int MAX_AGE = 30;
     // max number of seeds that can be dispersed by animal
-    private static final int MAX_NEW_SEEDS=7;
+    private static final int MAX_NEW_SEEDS=5;
 
     private static final int MAX_FOOD_LEVEL= 20;
 

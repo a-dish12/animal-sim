@@ -28,7 +28,7 @@ public abstract class Animal extends LivingBeing
 
     private static final double DISEASE_FATALITY_INCREMENT=0.005;
 
-    private static final int MAX_WATER_LEVEL=10;
+    private static final int MAX_WATER_LEVEL=30;
 
     // step count when animal last conceived
     private int stepConceived;
@@ -63,7 +63,7 @@ public abstract class Animal extends LivingBeing
        gender= rand.nextBoolean() ? "MALE": "FEMALE";
        canConceive=true;
        diseaseFatalityRate=0.01;
-       waterLevel=10;
+       waterLevel=30;
     }
 
     public void incrementDiseaseFatalityRate(){
@@ -111,28 +111,30 @@ public abstract class Animal extends LivingBeing
 
     /**
      * helper function for act, checks if animal is infected
-     * or cured
+     * or cured, cure if needed. Animal might die of the disease
+     * each step that the animal has the disease, the fatality rate
+     * increases. Animal is cured after 5 steps if still alive
      */
 
     public void checkIfInfected(){
         if(isInfected()){          // animal infected
 
             infectNeighbouringAnimals(this);
-            if(getJungle().getStep()-getStepInfected()<Animal.getCureInterval()){              // checks if cure interval elapsed
-                // animal is not yet cured
-                //System.out.println(this+" is still infected, step infected :"+this.getStepInfected() +" current step is :"+this.getJungle().getStep());
-            }else{                      // animal is now cured
+
+            if(getJungle().getStep()-getStepInfected()>=Animal.getCureInterval()){
                 setInfectedToFalse();
                 resetDiseaseFatalityRate();                 // if cured then the next time the animal contracts the disease
                                                             // fatality rate starts at initial value
-            }
 
+            }
+        }
+
+        if(isInfected()){       // check if still infected
             if(rand.nextDouble()<=getDiseaseFatalityRate()){
                 setDead();
-                System.out.println(this +"died of the disease");
+
             }
             incrementDiseaseFatalityRate();     // each step that the animal is infected, the disease becomes more fatal
-
         }
     }
 
@@ -140,7 +142,8 @@ public abstract class Animal extends LivingBeing
     
     /**
      *
-     * @return how many steps before animal is cured
+     * @return how many steps before animal is cured from the step
+     * it got infected
      */
     public static int getCureInterval(){
         return CURE_INTERVAL;
@@ -216,6 +219,7 @@ public abstract class Animal extends LivingBeing
     private void setConceiveToFalse(){
         canConceive=false;
     }
+
     private void setConceiveToTrue(){
         canConceive=true;
     }
@@ -311,6 +315,7 @@ public abstract class Animal extends LivingBeing
                 nextLocation=loc;
             }
         }
+
         return nextLocation;
     }
 
@@ -440,28 +445,28 @@ public abstract class Animal extends LivingBeing
     /**
      * helper function for the find food method, handles
      * the eating and setting the prey dead
+     *
+     * for jaguars and harpy eagles, during foggy weather
+     * their hunting success rate is halved and therefore they could miss
      * @param predator
      * @param livingBeing
      */
     private void eatPrey(Animal predator, Object livingBeing){
-        LivingBeing creature= (LivingBeing) livingBeing;
-        creature.setDead();
-        predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
+        double huntingSuccessProb=1.0;
+        if((predator instanceof Jaguar||predator instanceof HarpyEagle)&& getJungle().getWeather()==Weather.FOGGY){
+            huntingSuccessProb=0.5;             //halve success rate of these animals during foggy weather
 
-        if(creature instanceof Animal){         // checks if animal is being eaten
-            infectPredatorAfterEating(predator,(Animal) creature);
         }
 
-                /*
-                if (predator instanceof Jaguar || predator instanceof HarpyEagle){
-                    if(field.getWeather() == Weather.FOGGY) {
-                        System.out.println("too foggy to see to eat");
-                    }
-                    else {
-                        //
-                    }
-                }
-                */
+        if(rand.nextDouble()<=huntingSuccessProb){
+            LivingBeing creature= (LivingBeing) livingBeing;
+            creature.setDead();
+            predator.setFoodLevel(PredatorPrey.getFoodValue(creature.getClass()));      // replenish food level by food value of prey
+
+            if(creature instanceof Animal){         // checks if animal is being eaten
+                infectPredatorAfterEating(predator,(Animal) creature);
+            }
+        }
     }
     
      public void infectNeighbouringAnimals(Animal infectedAnimal){
@@ -562,7 +567,7 @@ public abstract class Animal extends LivingBeing
      */
     protected void setDead()
     {
-        //System.out.println(this.getClass().getSimpleName()+" died");
+
         super.setDead();
     }
 

@@ -130,11 +130,11 @@ public class Jungle
      */
     private void sunnyDuringTheDay(Set<Weather>weathers){
         Random rand= new Random();
-        weathers.remove(Weather.SUNNY);
-        Weather[] validWeathers= weathers.toArray(new Weather[weathers.size()]);
+        HashSet<Weather> correctWeathers=new HashSet<>(weathers);
+        correctWeathers.remove(Weather.SUNNY);
+        Weather[] validWeathers= correctWeathers.toArray(new Weather[correctWeathers.size()]);
         if((getHour()<=6 || getHour()>=18)&& getWeather()==Weather.SUNNY){
             weather=validWeathers[rand.nextInt(validWeathers.length)];
-            System.out.println("weather was sunny during odd hours so now it is correct");
         }
     }
     
@@ -169,6 +169,7 @@ public class Jungle
      */
     public void place(Object thing, Location location)
     {
+
         jungle[location.getRow()][location.getCol()] = thing;
     }
     

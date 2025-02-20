@@ -18,9 +18,9 @@ public class Jaguar extends Animal
     // The age to which a jaguar can live.
     private static final int MAX_AGE = 30;
     // The likelihood of a jaguar breeding.
-    private static final double BREEDING_PROBABILITY = 0.4;
+    private static final double BREEDING_PROBABILITY = 0.3;
     // The maximum number of births.
-    private static final int MAX_LITTER_SIZE = 4;
+    private static final int MAX_LITTER_SIZE = 3;
     
     private static final int MAX_FOOD_LEVEL= PredatorPrey.getFoodValue(Capybara.class);
     
@@ -79,21 +79,25 @@ public class Jaguar extends Animal
         dehydrate();
 
         if(isAlive()) {
-
             checkIfInfected();
-
             if(isAlive()){
                 attemptToMate(getLocation(),this,newJaguars);
                 checkIfShouldEat();
                 if(isThirsty()){            // move towards water only
 
                     Location nextLocation=findWater();
-                    if(getJungle().getObjectAt(nextLocation)instanceof Water){  // water in adjacent cells
+                    if(nextLocation==null){
+                        setDead();
+                        return;
+                    }else{
+                        if(getJungle().getObjectAt(nextLocation)instanceof Water){  // water in adjacent cells
                             increaseWaterLevel();
                             resetNearestWaterCoordinates();         // when the animal gets thirsty again, find new nearestWaterBodyCoordinates
-                    }else{
-                        setLocation(nextLocation);
+                        }else{
+                            setLocation(nextLocation);              // if water not found, go towards the water body coordinate
+                        }
                     }
+
                 }else{
                     checkIfCanMove();
                 }
@@ -110,7 +114,6 @@ public class Jaguar extends Animal
      */
     private void checkIfShouldEat(){
         if (isEatingTime(getJungle().getHour()) && isHungry()){
-            //System.out.println("food level is : "+foodLevel);
            findFood(this);  // Move towards a source of food if found.
         }
     }
