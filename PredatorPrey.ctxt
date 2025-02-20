@@ -1,10 +1,10 @@
 #BlueJ class context
 comment0.target=PredatorPrey
-comment0.text=\n\ A\ model\ for\ the\ predator\ and\ prey\ relationships\ between\ predators\ and\ their\ respective\ preys.\n\ Also\ responsible\ for\ storing\ food\ values\ of\ preys.\n\n\ @author\ Yakshdevsing\ Boodhun\ and\ Melrin\ D'mello\n\ @version\ 2025.02.18\n
+comment0.text=\r\n\ A\ model\ for\ the\ predator\ and\ prey\ relationships\ between\ predators\ and\ their\ respective\ preys.\r\n\ Also\ responsible\ for\ storing\ food\ values\ of\ preys.\r\n\r\n\ @author\ Yakshdevsing\ Boodhun\ and\ Melrin\ D'mello\r\n\ @version\ 2025.02.18\r\n
 comment1.params=predator\ livingBeing
 comment1.target=boolean\ canEat(java.lang.Class,\ java.lang.Object)
-comment1.text=\n\ checks\ whether\ a\ given\ animal\ can\ eat\ another\ one\n\ @param\ predator-\ the\ animal\ going\ to\ eat,\ livingBeing-\ animal\ to\ be\ eaten\n
+comment1.text=\r\n\ checks\ whether\ a\ given\ animal\ can\ eat\ another\ one\r\n\ @param\ predator-\ the\ animal\ going\ to\ eat,\ livingBeing-\ animal\ to\ be\ eaten\r\n
 comment2.params=prey
 comment2.target=int\ getFoodValue(java.lang.Class)
-comment2.text=\n\ returns\ food\ value\ associated\ with\ prey\n\ @param\ prey\ the\ animal\ being\ eaten\n
+comment2.text=\r\n\ returns\ food\ value\ associated\ with\ prey\r\n\ @param\ prey\ the\ animal\ being\ eaten\r\n
 numComments=3

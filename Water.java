@@ -1,6 +1,6 @@
 
 /**
- * represents each cell of water in the simulation
+ * Represents each cell of water in the simulation
  *
  * @author Yakshdevsing Boodhun and Melrin D'mello
  * @version 2025.02.18

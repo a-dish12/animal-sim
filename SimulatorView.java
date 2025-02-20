@@ -22,11 +22,10 @@ public class SimulatorView extends JFrame
     // Color used for objects that have no defined color.
     private static final Color UNKNOWN_COLOR = Color.gray;
 
-    private final String STEP_PREFIX = "Step: ";
     private final String POPULATION_PREFIX = "Population: ";
     private final String TIME_PREFIX = "Time: ";
-    private final String WEATHER_PREFIX = "Weather";
-    private JLabel stepLabel, population, timeLabel,weatherLabel;
+    private final String WEATHER_PREFIX = "Weather: ";
+    private JLabel populationLabel, timeLabel,weatherLabel;
     private JungleView jungleView;
     
     // A map for storing colors for participants in the simulation
@@ -52,10 +51,9 @@ public class SimulatorView extends JFrame
         setColor(Water.class,Color.CYAN);
         
         setTitle("Jungle Simulation");
-        stepLabel = new JLabel(STEP_PREFIX, JLabel.CENTER); // can be deleted
-        population = new JLabel(POPULATION_PREFIX, JLabel.CENTER);
+        populationLabel = new JLabel(POPULATION_PREFIX, JLabel.CENTER);
         timeLabel = new JLabel(TIME_PREFIX, JLabel.CENTER);
-        weatherLabel= new JLabel(WEATHER_PREFIX,JLabel.CENTER);
+        weatherLabel = new JLabel(WEATHER_PREFIX,JLabel.CENTER);
         
         
         setLocation(100, 50);
@@ -63,10 +61,9 @@ public class SimulatorView extends JFrame
         jungleView = new JungleView(height, width);
 
         Container contents = getContentPane();
-        contents.add(stepLabel, BorderLayout.NORTH); // can be deleted
         contents.add(jungleView, BorderLayout.CENTER);
-        contents.add(population, BorderLayout.SOUTH);
-        contents.add(timeLabel, BorderLayout.NORTH); // replace NORTH with SOUTH to see "step" sync with the time
+        contents.add(populationLabel, BorderLayout.SOUTH);
+        contents.add(timeLabel, BorderLayout.NORTH);
         pack();
         setVisible(true);
     }
@@ -107,11 +104,8 @@ public class SimulatorView extends JFrame
         if(!isVisible()) {
             setVisible(true);
         }
-            
-        stepLabel.setText(STEP_PREFIX + step); // can be deleted
-        jungle.setDayAndTime(step);
-        String time = "Day: "+ jungle.getDay() +" time: "+ String.format("%02d",jungle.getHour())+ ":"+ String.format("%02d",jungle.getMinute()) +" Weather: "+ jungle.getWeather().name();
-        timeLabel.setText(time);
+
+        timeLabel.setText(jungle.getDayAndTime(step) + " Weather: "+ jungle.getWeather().name());
         stats.reset();
         
         jungleView.preparePaint();
@@ -130,7 +124,7 @@ public class SimulatorView extends JFrame
         }
         stats.countFinished();
 
-        population.setText(POPULATION_PREFIX + stats.getPopulationDetails(jungle));
+        populationLabel.setText(POPULATION_PREFIX + stats.getPopulationDetails(jungle));
         jungleView.repaint();
     }
     

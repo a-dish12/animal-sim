@@ -65,9 +65,14 @@ public class Jungle
     }
 
     
-     public void setDayAndTime(int step){
-        if(step != 0){ // ensures default time stays in place rather than incrementing already
-            step=step*60;
+    public String getDayAndTime(int step){
+        if(step == 0) { // for reset method purposes
+            day = 1;
+            minute = 0;
+            hour = 0;
+        }
+        else {
+            step=step*12; // change multiplication to how much you want one step to equal
             minute = step % 60;
             if(minute == 0){
                 hour++;
@@ -77,6 +82,7 @@ public class Jungle
                 }
             }
         }
+        return String.format("Day: %d Time: %02d:%02d", day, hour, minute);
     }
     
      public void setStep(int step){

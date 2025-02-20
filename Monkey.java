@@ -197,14 +197,28 @@ public class Monkey extends Animal
         }
     }
     
+    /**
+     * Retrieve the food level of the current monkey object
+     * @return The food level of the monkey
+     */
     private int getFoodLevel(){
         return foodLevel;
     }
-    
+
+    /**
+     * Retrieve whether the monkey object is hungry
+     * @return true If current food level is 35% or less than the maximum food level of the capybara
+     *         false Otherwise
+     */
     private boolean isHungry(){
         return getFoodLevel()<=(0.35)* MAX_FOOD_LEVEL;
     }
     
+    /**
+     * Retrieve whether it is the eating time of the monkey
+     * @return true If condition in method body (with regards to time) is true
+     *         false Otherwise
+     */
     private boolean isEatingTime(int hour){
         return ((hour>=6&&hour<=12)||(hour>=18 && hour<=21));
     }

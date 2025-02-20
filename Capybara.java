@@ -87,7 +87,6 @@ public class Capybara extends Animal
         incrementHunger();
         dehydrate();
 
-
         if(isAlive()) {
             checkIfInfected();
             if(isAlive()){

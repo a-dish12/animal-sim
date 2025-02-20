@@ -56,14 +56,10 @@ public class Simulator
         jungle = new Jungle(depth, width);
     
         // Create a view of the state of each cell in the jungle
-        
-        
         view = new SimulatorView(depth, width,jungle);
-        
         
         // Setup a valid starting point.
         reset();
-
     }
     
     /**
@@ -97,9 +93,8 @@ public class Simulator
     {
         step++;
         jungle.setStep(step);
-        System.out.println(step);
         
-
+        // Changes weather every 3 steps
         if(step % 3 == 0){
             jungle.changeWeather();
         }
@@ -107,7 +102,7 @@ public class Simulator
         // List to store all new living beings in the jungle after one step
         List<LivingBeing> newLivingBeings= new ArrayList<>();
         
-       // Loops through each living being in current state of the jungle and makes it act
+        // Loops through each living being in current state of the jungle and makes it act
         for(Iterator<LivingBeing> it = livingBeings.iterator(); it.hasNext();) {
             LivingBeing livingBeing = it.next();
             if (!livingBeing.isAlive()) {
@@ -130,7 +125,6 @@ public class Simulator
     public void reset()
     {
         step = 0;
-        jungle.setDayAndTime(step);
         livingBeings.clear();
         populate();
         
@@ -143,7 +137,6 @@ public class Simulator
      */
     private void populate()
     {
-
         createWaterBodies();
         Random rand = Randomizer.getRandom();
         jungle.clear();
@@ -171,7 +164,7 @@ public class Simulator
     }
 
     /**
-     * Randomly populate the jungle with water bodies for animals to drink.
+     * Populate the jungle with water bodies for animals to drink.
      */
     private void createWaterBodies(){
         Random rand = Randomizer.getRandom();
@@ -209,7 +202,7 @@ public class Simulator
      * @param livingBeing Any given object in the jungle
      */
 
-    public void  infectAnimalWhenPopulating(LivingBeing livingBeing) {
+    public void infectAnimalWhenPopulating(LivingBeing livingBeing) {
         Random rand = Randomizer.getRandom();
         if(livingBeing instanceof Animal){
             Animal animal = (Animal) livingBeing;

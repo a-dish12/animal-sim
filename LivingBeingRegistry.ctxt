@@ -1,7 +1,7 @@
 #BlueJ class context
 comment0.target=LivingBeingRegistry
-comment0.text=\n\ Keeps\ track\ of\ all\ animal\ classes\ in\ the\ program\ centrally.\n\ \n\ @author\ Yakshdevsing\ Boodhun\ and\ Melrin\ D'mello\n\ @version\ 2025.02.18\n
+comment0.text=\r\n\ Keeps\ track\ of\ all\ animal\ classes\ in\ the\ program\ centrally.\r\n\ \r\n\ @author\ Yakshdevsing\ Boodhun\ and\ Melrin\ D'mello\r\n\ @version\ 2025.02.18\r\n
 comment1.params=
 comment1.target=java.util.List\ getLivingBeingClass()
-comment1.text=\n\ return\ list\ of\ all\ animal\ classes\n
+comment1.text=\r\n\ return\ list\ of\ all\ animal\ classes\r\n
 numComments=2
