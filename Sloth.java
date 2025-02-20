@@ -216,6 +216,11 @@ public class Sloth extends Animal {
         for (int b = 0; b < births && free.size() > 0; b++) {
             Location loc = free.remove(0);
             Sloth young = new Sloth(false, jungle, loc);
+            if(rand.nextDouble()<=getInfectionProbAtBirth() && this.isInfected()){           // if female is infected, chance of child infected
+                System.out.println(young+"was infected from parent"+this);
+                young.setInfectedToTrue();
+                young.setStepInfected(jungle.getStep());
+            }
             newsloths.add(young);
         }
         return births > 0;

@@ -177,6 +177,11 @@ public class Jaguar extends Animal
         for(int b = 0; b < births && !free.isEmpty(); b++) {
             Location loc = free.remove(0);
             Jaguar young = new Jaguar(false, jungle, loc);
+            if(rand.nextDouble()<=getInfectionProbAtBirth() && this.isInfected()){      // if female is infected, chance of child infected
+                System.out.println(young+"was infected from parent"+this);
+                young.setInfectedToTrue();
+                young.setStepInfected(jungle.getStep());
+            }
             newJaguars.add(young);
         }
         return births>0;
