@@ -100,39 +100,28 @@ public class Simulator
         System.out.println(step);
         
 
-        if(step %3==0){
+        if(step % 3 == 0){
             jungle.changeWeather();
         }
 
-        // Provide space for newborn animals. 
-        //List<Animal> newAnimals = new ArrayList<>();  
-        // animal to living Being
+        // List to store all new living beings in the jungle after one step
         List<LivingBeing> newLivingBeings= new ArrayList<>();
         
-        //animal to living being
-
+       // Loops through each living being in current state of the jungle and makes it act
         for(Iterator<LivingBeing> it = livingBeings.iterator(); it.hasNext();) {
-            //System.out.println(c++);
             LivingBeing livingBeing = it.next();
             if (!livingBeing.isAlive()) {
                 it.remove();
                 continue;
             }
-
             livingBeing.act(newLivingBeings);
-
             if (!livingBeing.isAlive()) {
                 it.remove();
             }
-
         }
-        // Add the newly born preys and predators to the main lists.
-        //animals.addAll(newAnimals);
         
-        //animal to living being
-        
-        livingBeings.addAll(newLivingBeings);
-        view.showStatus(step, jungle);
+        livingBeings.addAll(newLivingBeings); // Add all changes/new animals to list to replace current state
+        view.showStatus(step, jungle); // update GUI
     }
         
     /**
@@ -161,18 +150,19 @@ public class Simulator
         createWaterBodies();
         for(int row = 0; row < jungle.getDepth(); row++) {
             for(int col = 0; col < jungle.getWidth(); col++) {
+                // Loops through each LivingBeing in the registry, invokes a method to retrieve probability of creation and places it in the jungle appropriately
                 for(Class<? extends LivingBeing> livingBeingClass: LivingBeingRegistry.getLivingBeingClass()){
-                    try{
+                    try {
                         double probability = (double) livingBeingClass.getMethod("getCreationProbability").invoke(null);
-                        if (rand.nextDouble()<= probability && jungle.getObjectAt(row,col)==null){
+                        if(rand.nextDouble()<= probability && jungle.getObjectAt(row,col)==null) {
                             Location location = new Location(row,col);
-                            Constructor<? extends LivingBeing> constructor = livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class);
-                            LivingBeing livingBeing = constructor.newInstance(true,jungle,location);
+                            LivingBeing livingBeing =livingBeingClass.getConstructor(boolean.class,Jungle.class,Location.class).newInstance(true,jungle,location);
                             livingBeings.add(livingBeing);
                             infectAnimalWhenPopulating(livingBeing);    // checks if animal, then may or may not infect it
                             break;
                         }
-                    }catch(Exception e){
+                    }
+                    catch(Exception e) {
                         e.printStackTrace();
                     }
                 }
@@ -180,24 +170,27 @@ public class Simulator
         }
     }
 
+    /**
+     * Randomly populate the jungle with water bodies for animals to drink.
+     */
     private void createWaterBodies(){
         Random rand = Randomizer.getRandom();
-        int[] r={0,80};
-        int[] c= {0,60};
+        int[] r = {0,80};
+        int[] c = {0,60};
 
 
-        WaterBody waterBody1= new WaterBody(r,c);
+        WaterBody waterBody1 = new WaterBody(r,c);
         for(int row=r[0];row<r[1];row++){
             for(int col=c[0]; col<c[1];col++){
-                Location loc= new Location(row,col);
-                Water w= new Water(row,col);
+                Location loc = new Location(row,col);
+                Water w = new Water(row,col);
                 jungle.place(w,loc);
             }
         }
         jungle.addWaterBody(waterBody1);
 
-        r=new int[]{90,120};
-        c=new int[]{100,120};
+        r = new int[]{90,120};
+        c = new int[]{100,120};
 
         WaterBody waterBody2= new WaterBody(r,c);
         for(int row=r[0];row<r[1];row++){
@@ -211,15 +204,15 @@ public class Simulator
     }
     
      /**
-     * helper function for populate to check if instance of animal
-     * and whether it should be infected or not
-     * @param livingBeing
+     * Upon initial population, this method decides whether the animal should be
+     * infected or not.
+     * @param livingBeing Any given object in the jungle
      */
 
-    public void  infectAnimalWhenPopulating(LivingBeing livingBeing){
+    public void  infectAnimalWhenPopulating(LivingBeing livingBeing) {
         Random rand = Randomizer.getRandom();
         if(livingBeing instanceof Animal){
-            Animal animal=(Animal) livingBeing;
+            Animal animal = (Animal) livingBeing;
             if(rand.nextDouble()<=Animal.getInfectionProbAtBirth()){
                 animal.setInfectedToTrue();
                 animal.setStepInfected(animal.getJungle().getStep());
