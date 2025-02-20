@@ -67,13 +67,16 @@ public class JungleStats
     public void incrementCount(Class animalClass)
     {
         Counter count = counters.get(animalClass);
-        if(count == null) {
-            // We do not have a counter for this species yet.
-            // Create one.
-            count = new Counter(animalClass.getName());
-            counters.put(animalClass, count);
+        if(animalClass!=Water.class){
+            if(count == null) {
+                // We do not have a counter for this species yet.
+                // Create one.
+                count = new Counter(animalClass.getName());
+                counters.put(animalClass, count);
+            }
+            count.increment();
         }
-        count.increment();
+
     }
 
     /**
@@ -117,9 +120,9 @@ public class JungleStats
         reset();
         for(int row = 0; row < jungle.getDepth(); row++) {
             for(int col = 0; col < jungle.getWidth(); col++) {
-                Object animal = jungle.getObjectAt(row, col);
-                if(animal != null) {
-                    incrementCount(animal.getClass());
+                Object object = jungle.getObjectAt(row, col);
+                if(object != null) {
+                    incrementCount(object.getClass());
                 }
             }
         }
