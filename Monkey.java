@@ -179,7 +179,6 @@ public class Monkey extends Animal
             Location loc = free.remove(0);
             Monkey young = new Monkey(false, jungle, loc);
             if(rand.nextDouble()<=getInfectionProbAtBirth() && this.isInfected()){           // if female is infected, chance of child infected
-                System.out.println(young+"was infected from parent"+this);
                 young.setInfectedToTrue();
                 young.setStepInfected(jungle.getStep());
             }
