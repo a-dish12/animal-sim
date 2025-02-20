@@ -16,7 +16,7 @@ public class PredatorPrey
     
     static{
         preys.put(HarpyEagle.class,Set.of(Monkey.class,Sloth.class));
-        preys.put(Jaguar.class,Set.of(Monkey.class,Capybara.class,Sloth.class));
+        preys.put(Jaguar.class,Set.of(Monkey.class,Capybara.class));
         preys.put(Monkey.class,Set.of(Plant.class));
         preys.put(Capybara.class,Set.of(Plant.class));
         preys.put(Sloth.class,Set.of(Plant.class));
